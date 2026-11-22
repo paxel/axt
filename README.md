@@ -14,7 +14,9 @@
 
 AXT is an open standard that lets small, independent apps exchange typed records with each other.
 
-Status: [0.1.0](https://github.com/paxel/axt/releases/tag/v0.1.0) is released. Below 1.0 a later version may still change things in incompatible ways; each change is listed in [CHANGELOG.md](CHANGELOG.md).
+**Documentation: [paxel.github.io/axt](https://paxel.github.io/axt/)**: guides for designing an app, implementing a library and running a relay, the specification, and reference pages of every type, brick and limit.
+
+AXT is a draft: below 1.0 a later version may still change things in incompatible ways; each change is listed in [CHANGELOG.md](CHANGELOG.md).
 
 ## Why
 
@@ -24,7 +26,8 @@ An example: an appointment kept in cat-a-log, such as a visit to the vet, is sen
 
 ## How it works
 
-- Every record type is an [Apache Avro](https://avro.apache.org/) schema. Avro 1.12 schema resolution applies: fields are matched by name, and a field the receiver's version of a type adds takes its default.
+- A record type is described by typed fields, the bricks of `axt.Field`: text, number, date, person, address, relation and more. Its [Apache Avro](https://avro.apache.org/) schema is derived from that description, so an app can define its types in code or build them at runtime. Avro 1.12 schema resolution applies: fields are matched by name, and a field the receiver's version of a type adds takes its default.
+- Every record can carry relations to other records, also to records of types AXT does not define, each with its own fields, and extensions: further fields an app adds to a type without changing it.
 - In a live connection the schema is sent once with the offer; each record after it carries only a fingerprint of its schema. A file is an Avro object container file with the schema in its header.
 - When two apps connect, each sends a manifest of the types it takes and one sentence per type on what it does with them. The sender offers only what fits, and the receiver confirms each offer.
 - Every record has a stable id and a version. The sender can send updates and deletions later; the receiver applies them or keeps what its user changed there. An owner can change a record on any of their devices: each change carries a stamp from a clock that never runs backwards, and per field the later change wins. Between the owner's devices only the changed fields travel, and each device sends another what that one has not acknowledged. Another app has to reach only one of the owner's devices: that device passes the record on to the others, and what the owner changes in it shows on all of them.
@@ -40,13 +43,14 @@ An example: an appointment kept in cat-a-log, such as a visit to the vet, is sen
 
 ## Repository layout
 
-| Path                                  | Content                                        |
-| ------------------------------------- | ---------------------------------------------- |
-| [spec/](spec/README.md)               | The specification documents                    |
+| Path                                  | Content                                                                            |
+| ------------------------------------- | ---------------------------------------------------------------------------------- |
+| [spec/](spec/README.md)               | The specification documents                                                        |
 | [types/](types/README.md)             | The example types as descriptions of bricks and the Avro schemas derived from them |
-| [vectors/](vectors/README.md)         | Test vectors: bytes and their expected meaning |
-| [conformance/](conformance/README.md) | The conformance suite every library must pass  |
-| [relay/](relay/README.md)             | The reference relay                            |
+| [vectors/](vectors/README.md)         | Test vectors: bytes and their expected meaning                                     |
+| [conformance/](conformance/README.md) | The conformance suite every library must pass                                      |
+| [relay/](relay/README.md)             | The reference relay                                                                |
+| [site/](site/)                        | The sources of the documentation site                                              |
 
 ## Libraries
 
@@ -61,6 +65,7 @@ Each library lives in a repository of its own, is versioned on its own and is pu
 - [Envelope and encoding](spec/envelope.md)
 - [Example types](spec/types.md)
 - [Time](spec/time.md)
+- [Fields](spec/fields.md)
 - [Field metadata](spec/metadata.md)
 - [Records](spec/records.md)
 - [Manifest](spec/manifest.md)
@@ -71,6 +76,8 @@ Each library lives in a repository of its own, is versioned on its own and is pu
 - [Transports](spec/transports.md)
 - [Relay](spec/relay.md)
 - [Conformance](spec/conformance.md)
+
+The definitions are normative and the documents point to them: the bricks [types/axt/Field.avsc](types/axt/Field.avsc), the limits [types/axt/limits.json](types/axt/limits.json), the relay interface [spec/relay-api.json](spec/relay-api.json) (OpenAPI 3.1) and the adapter protocol [vectors/adapter.schema.json](vectors/adapter.schema.json) (JSON Schema).
 
 ## Licences
 
