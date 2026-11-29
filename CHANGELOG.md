@@ -3,42 +3,13 @@
 All notable changes to AXT are documented in this file.
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning: [SemVer](https://semver.org/).
 
-## [0.2.0]
+## [0.3.0]
 
-### Added
-
-- A documentation site on GitHub Pages with five tracks: Start, Design an app, Implement a library, Run a relay and Specification. ([axt-1029](https://github.com/paxel/axt/issues/37))
-- The specification on the site, every section reference linked to its section. ([axt-1030](https://github.com/paxel/axt/issues/38))
-- Reference pages for every schema and example type with fingerprints, the glossary, and the error codes and outcomes. ([axt-1031](https://github.com/paxel/axt/issues/39))
-- The Start track: what AXT is, how an exchange goes, its concepts, the libraries and what is new. ([axt-1032](https://github.com/paxel/axt/issues/40))
-- The Design an app track: types and their versions, field metadata, the manifest, records, devices, shares and proposals. ([axt-1033](https://github.com/paxel/axt/issues/41))
-- The Implement a library track: what a library implements and in what order, the adapter, the suite and the library's repository. ([axt-1034](https://github.com/paxel/axt/issues/42))
-- The Run a relay track: running the reference relay behind a proxy, its logs and limits, and a relay of one's own. ([axt-1035](https://github.com/paxel/axt/issues/43))
-- Relations on every example type, with the published type `axt.Relation`, and their cases in the `types` vectors. ([axt-1037](https://github.com/paxel/axt/issues/45))
-- Typed fields as Avro bricks, `axt.Field` with one brick per value kind and per format, each with its checks. ([axt-1043](https://github.com/paxel/axt/issues/51))
-- Offers and files carry each type as a description of bricks, from which its schema is derived; the new vector category `bricks` tests it. ([axt-1044](https://github.com/paxel/axt/issues/52))
-- The relation brick `axt.RelationField`: a field of relations, each an `axt.Relation`, in any type, with its rules and limits and `bricks` vectors. ([axt-1046](https://github.com/paxel/axt/issues/54))
-- Each example type is published as its description of bricks, one version each, with its derived schema and fingerprint generated beside it. ([axt-1045](https://github.com/paxel/axt/issues/53))
-- Relations to records of other senders, named by any key of the sender's set and shown as linked from, with the `records` operation `relations`. ([axt-1038](https://github.com/paxel/axt/issues/46))
-- Relations merge per relation between an owner's devices and at a receiver, so additions on two devices both stay and removals stay removed. ([axt-1039](https://github.com/paxel/axt/issues/47))
-- Extensions on every example type: an app adds fields of its own as `axt.Extension` records, which others carry unchanged or merge field by field. ([axt-1052](https://github.com/paxel/axt/issues/60))
-- Each share says whether a record's relations to unshared targets, outside things and extensions go along; by default they stay out. ([axt-1040](https://github.com/paxel/axt/issues/48))
-- A proposal can add, change or remove single relations and set single fields within an extension, element by element. ([axt-1041](https://github.com/paxel/axt/issues/49))
-- The Design an app track explains relations and extensions on the page Link records, and the library's build order names them. ([axt-1042](https://github.com/paxel/axt/issues/50))
-- The site describes types by their bricks, with reference pages for the bricks, the limits and the descriptions of the example types. ([axt-1051](https://github.com/paxel/axt/issues/59))
-- The limits of the specification are published as data in `types/axt/limits.json`, which the documents name instead of stating the numbers. ([axt-1047](https://github.com/paxel/axt/issues/55))
-- The adapter protocol is published as the JSON Schema `vectors/adapter.schema.json`, and the runner checks every request and answer against it. ([axt-1049](https://github.com/paxel/axt/issues/57))
-- The relay interface is published as the OpenAPI 3.1 document `spec/relay-api.json`, and the relay tests check the reference relay against it. ([axt-1048](https://github.com/paxel/axt/issues/56))
-
-### Changed
-
-- Deleting a relay mailbox that does not exist succeeds with `204`, so a deletion can be repeated. ([axt-1048](https://github.com/paxel/axt/issues/56))
-- The documents name the definitions instead of restating them, and the schema attributes are retired: bricks hold texts and checks, which `bricks` vectors test. ([axt-1050](https://github.com/paxel/axt/issues/58))
-- The test vectors are those of specification 0.2.0. ([axt-1036](https://github.com/paxel/axt/issues/44))
-
-### Fixed
-
-- At start the reference relay deletes only its own temporary files, so a wrong `--storage` no longer deletes other files. ([axt-1053](https://github.com/paxel/axt/issues/62))
+### Internal
+- ruff 0.17.3 → 0.17.6, coverage 7.17.3 → 7.17.5, packaging 26.3 → 26.4 ([axt-1055](https://github.com/paxel/axt/issues/64)).
+- eslint 10.13.0 → 10.16.0, prettier → 3.10.1, typescript-eslint 8.73.0 → 8.74.0, eslint-config-prettier → 10.1.9, @types/node → 26.6.11 ([axt-1055](https://github.com/paxel/axt/issues/64)).
+- TypeScript stays 6.0.3: typescript-eslint accepts nothing newer ([axt-1055](https://github.com/paxel/axt/issues/64)).
+- Workflow actions: paxel/gates v1.3.0 → v1.4.1, ossf/scorecard-action v2.5.0 → v2.6.0, github/codeql-action v4.39.3 → v4.39.5 ([axt-1055](https://github.com/paxel/axt/issues/64)).
 
 ---
 

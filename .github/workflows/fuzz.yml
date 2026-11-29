@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   fuzz:
-    uses: paxel/gates/.github/workflows/fuzz.yml@ccb900ba534004ed8bb410f1f48c4097d9a9f530 # v1.3.0
+    uses: paxel/gates/.github/workflows/fuzz.yml@dbf6f6086174ef97fe465d3ffee31bf3985f5b81 # v1.4.1
     with:
       stack: python
       targets: |
