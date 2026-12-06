@@ -715,9 +715,7 @@ def recv_frame(sock: ssl.SSLSocket) -> bytes:
     return head + recv_exact(sock, int.from_bytes(head[1:5], "big"))
 
 
-def tls_contexts(
-    directory: str, client_max: ssl.TLSVersion = ssl.TLSVersion.TLSv1_3
-) -> tuple[ssl.SSLContext, ssl.SSLContext]:
+def tls_contexts(directory: str) -> tuple[ssl.SSLContext, ssl.SSLContext]:
     cert_path, key_path = Path(directory) / "cert.pem", Path(directory) / "key.pem"
     cert_path.write_bytes(tls_cert.public_bytes(serialization.Encoding.PEM))
     key_path.write_bytes(
@@ -730,13 +728,23 @@ def tls_contexts(
     sctx.load_cert_chain(cert_path, key_path)
     sctx.set_alpn_protocols([ALPN])
     cctx = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+    cctx.minimum_version = cctx.maximum_version = ssl.TLSVersion.TLSv1_3
+    return sctx, unverified(cctx)
+
+
+def unverified(cctx: ssl.SSLContext) -> ssl.SSLContext:
+    """A client context that offers the ALPN and checks no certificate chain."""
     cctx.check_hostname = False
     cctx.verify_mode = ssl.CERT_NONE  # the HELLO authenticates the server, not a certificate chain
-    cctx.maximum_version = client_max
-    if client_max == ssl.TLSVersion.TLSv1_3:
-        cctx.minimum_version = ssl.TLSVersion.TLSv1_3
     cctx.set_alpn_protocols([ALPN])
-    return sctx, cctx
+    return cctx
+
+
+def tls12_client() -> ssl.SSLContext:
+    """A client limited to TLS 1.2, which the relay must refuse."""
+    cctx = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+    cctx.minimum_version = cctx.maximum_version = ssl.TLSVersion.TLSv1_2
+    return unverified(cctx)
 
 
 def tls_exchange() -> dict[str, Any]:
@@ -797,7 +805,8 @@ expect("TLS: the client closes with close_notify", r["server end"], b"")
 
 def tls12_refused() -> bool:
     with tempfile.TemporaryDirectory() as d:
-        sctx, cctx = tls_contexts(d, client_max=ssl.TLSVersion.TLSv1_2)
+        sctx, _ = tls_contexts(d)
+        cctx = tls12_client()
         a, b = socket.socketpair()
         a.settimeout(20)
         b.settimeout(20)
