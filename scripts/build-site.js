@@ -10,7 +10,7 @@ import os from "node:os";
 import path from "node:path";
 import http from "node:http";
 import { fileURLToPath } from "node:url";
-import { escapeHtml } from "./site/html.js";
+import { escapeHtml, tableToBullets } from "./site/html.js";
 import { specPages } from "./site/markdown.js";
 import { referencePages } from "./site/schemas.js";
 
@@ -577,7 +577,8 @@ export function renderPage(page, { nav, version, versions = [], tag = null }) {
   const rel = relPrefix(page.url);
   const { html, headings } = processHeadings(page.body);
   const body = html
-    .replace(/<table(\s[^>]*)?>[\s\S]*?<\/table>/g, (t) => `<div class="table-wrap">${t}</div>`)
+    // A narrow window cannot show a table with long rows: every table becomes bullets.
+    .replace(/<table(\s[^>]*)?>[\s\S]*?<\/table>/g, tableToBullets)
     // Prose links the changelog of summer; a release's pages point at its own.
     .replaceAll(changelogUrl(null), changelogUrl(tag));
   const track = TRACKS.find((t) => t.id === page.track);

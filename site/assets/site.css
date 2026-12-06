@@ -250,26 +250,15 @@ hr {
   margin: 2rem 0;
 }
 
-.table-wrap {
-  overflow-x: auto;
-  margin: 0 0 1.25rem;
+ul.rows > li {
+  margin-bottom: 0.6rem;
 }
 
-table {
-  border-collapse: collapse;
-  width: 100%;
-  font-size: 0.95rem;
+ul.rows > li > ul {
+  margin-top: 0.25rem;
 }
 
-th,
-td {
-  text-align: left;
-  padding: 0.5rem 0.75rem;
-  border-bottom: 1px solid var(--rule);
-  vertical-align: top;
-}
-
-th {
+.row-label {
   font-weight: 600;
   color: var(--muted);
   font-size: 0.85rem;
