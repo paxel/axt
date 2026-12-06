@@ -489,6 +489,16 @@ void test("reference pages: overviews, one page per schema out of the sidebar, g
   assert.match(cat, /<th>Brick, checks and hints<\/th>/);
   assert.match(
     cat,
+    /<h2 id="brick-picture">Its bricks<\/h2>\n<p>[^<]*<\/p>\n<figure class="brick-picture" aria-label="The bricks of Cat">/,
+  );
+  assert.match(
+    cat,
+    /<a class="brick brick-text" href="#type-axt-example-v1-Cat-name" title="cat \/ name: The name\.">/,
+    "a brick links to the row of its field",
+  );
+  assert.doesNotMatch(pet, /brick-picture/, "a type without a description has no picture");
+  assert.match(
+    cat,
     /<td>🏷️ Name<br><em>Its name\.<\/em><\/td>.*<td><a href="bricks\.html#axt\.StringField"><code>axt\.StringField<\/code><\/a><br><code>required<\/code><br><code>order: 0<\/code><br><code>max_length: 40<\/code><\/td>/,
   );
   assert.match(cat, /<tr><td><code>TABBY<\/code><\/td><td>🐅 Tabby<\/td><td>striped\.<\/td><\/tr>/);
@@ -503,6 +513,10 @@ void test("reference pages: overviews, one page per schema out of the sidebar, g
   );
   const bricks = byUrl("spec/bricks.html");
   assert.match(bricks, /<h2 id="common-part">/);
+  assert.match(
+    bricks,
+    /<h2 id="bricks">The bricks<\/h2>\n<figure class="brick-picture" aria-label="Every brick of AXT"><div class="brick-bench brick-set"><a class="brick brick-text" href="#axt\.StringField"/,
+  );
   assert.match(
     bricks,
     /<tr><td><code>name<\/code><\/td><td><code>string<\/code><\/td><td><\/td><td>Its name \(<a href="records\.html">spec\/records\.md<\/a>/,

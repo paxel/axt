@@ -8,6 +8,7 @@
 
 import fs from "node:fs";
 import path from "node:path";
+import { brickPicture, brickSet, timeParts } from "./bricks.js";
 import { escapeHtml } from "./html.js";
 import { inline, newBlock, readDocument } from "./markdown.js";
 
@@ -707,6 +708,15 @@ function schemaPage(schema, pages, convert, example, order) {
     body += `<dt>Description</dt><dd><a href="${escapeHtml(blob(schema.descriptionFile))}">${escapeHtml(schema.descriptionFile)}</a></dd>\n`;
   }
   body += `<dt>${schema.descriptionFile ? "Derived schema" : "Schema"}</dt><dd><a href="${escapeHtml(blob(schema.file))}">${escapeHtml(schema.file)}</a></dd>\n</dl>\n`;
+  if (example && schema.description) {
+    body +=
+      '<h2 id="brick-picture">Its bricks</h2>\n<p>Each field drawn as its brick; a brick links to its row below.</p>\n' +
+      brickPicture(schema.description, {
+        parts: timeParts((full) => pages.get(full)?.schema),
+        rowHref: (record, name) => `#${typeId(record)}-${name}`,
+        typeHref: (full) => `#${typeId(full)}`,
+      });
+  }
   const own = schema.named.filter((n) => n.full === schema.name || !pages.has(n.full));
   for (const named of own) body += namedSection(named, ctx, example);
   body += `<h2 id="canonical-form">Parsing Canonical Form</h2>\n<pre><code class="language-json">${escapeHtml(schema.canonical)}</code></pre>\n`;
@@ -820,6 +830,10 @@ function bricksPage(field, pages, convert, order) {
       ctx,
     ) +
     '<h2 id="bricks">The bricks</h2>\n' +
+    brickSet(
+      bricks.map((b) => b.full),
+      timeParts((full) => pages.get(full)?.schema),
+    ) +
     "<table>\n<thead><tr><th>Brick</th><th>Values</th><th>Checks</th></tr></thead>\n<tbody>\n" +
     bricks
       .map(
