@@ -40,6 +40,9 @@ class Connection:
     def setsockopt(self, *arguments: object) -> None:
         """No socket behind it."""
 
+    def shutdown(self, how: int) -> None:
+        """Nothing to close: the answer stays in `sent`."""
+
 
 STORAGE = tempfile.TemporaryDirectory()
 STORE = axt_relay.Store(STORAGE.name, axt_relay.Clock(0.0), quota_bytes=1 << 20, max_waiting=0)
