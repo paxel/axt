@@ -41,7 +41,10 @@ const FIXTURE = {
 <p><a href="../index.html#why">Back</a> <a href="../">Root</a> <a href="..">Root too</a>
 <a href='../index.html'>single quoted</a> <a href=../index.html>unquoted</a>
 <img src="../assets/favicon.svg" alt="mark" srcset="../assets/favicon.svg 1x, ../assets/favicon.svg 2x"></p>
-<table><tr><td>x</td></tr></table>`,
+<table><thead><tr><th>Name</th><th>Value</th><th>Note</th></tr></thead>
+<tbody><tr id="r1"><td><code>a</code></td><td>1</td><td></td></tr>
+<tr><td id="c2">b</td></tr></tbody></table>
+<table><tr><td>x</td><td>y</td></tr></table>`,
   "start/first-steps.html": `<!-- page: title="First steps" track="start" order=1 -->
 <h2>Log in</h2><p>Open the admin page.</p>`,
   "guide/helm.html": `<!-- page: title="Helm chart" track="design" order=1 -->
@@ -205,7 +208,13 @@ void test("headings get ids, deduplicated, with copy-link anchors and a table of
   assert.match(toc, /<li class="toc-l2"><a href="#docker">Docker<\/a><\/li>/);
   assert.match(toc, /<li class="toc-l3"><a href="#volumes">Volumes<\/a><\/li>/);
   assert.match(toc, /#docker-2/);
-  assert.match(html, /<div class="table-wrap"><table>/);
+  assert.doesNotMatch(html, /<table/, "no table is left on a page");
+  assert.match(
+    html,
+    /<ul class="rows">\n<li id="r1"><code>a<\/code>\n<ul>\n<li><span class="row-label">Value:<\/span> 1<\/li>\n<\/ul><\/li>\n<li id="c2">b<\/li>\n<\/ul>/,
+    "each row a bullet led by its first cell; an empty cell is left out",
+  );
+  assert.match(html, /<li>x\n<ul>\n<li>y<\/li>\n<\/ul><\/li>/, "a table without header");
   assert.match(html, /<title>Install — AXT<\/title>/);
   assert.match(html, /<p class="eyebrow track-eyebrow">Start<\/p>/);
   assert.match(html, /<h1>Install<\/h1>/);

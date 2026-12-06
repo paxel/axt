@@ -15,4 +15,4 @@ floor = 96.91
 [[parts]]
 name = "site"
 lcov = "coverage/site.lcov"
-floor = 98.32
+floor = 98.34
