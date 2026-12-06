@@ -2,6 +2,13 @@
 
 Changes of released versions before the current one, newest first.
 
+## [0.3.1] - 2026-12-06
+
+### Fixed
+
+- `types/axt/limits.json` names specification 0.2.0 again, the version its limits belong to, instead of the release number. ([axt-1060](https://github.com/paxel/axt/issues/75))
+- The README and the site list the Rust library beside the Dart one, both conforming to AXT 0.2.0, and outdated documentation statements are fixed. ([axt-1060](https://github.com/paxel/axt/issues/75))
+
 ## [0.3.0] - 2026-12-06
 
 ### Added
