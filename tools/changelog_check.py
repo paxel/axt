@@ -17,8 +17,9 @@ import sys
 
 LIMIT = 25
 
-# A ticket link at the end of an entry, in either form, possibly several.
-LINK = re.compile(r"(\s*\((\[[a-z]+-\d+\]\([^)]*\)|#\d+)(,\s*(\[[a-z]+-\d+\]\([^)]*\)|#\d+))*\))+\.?\s*$")
+# One ticket link in parentheses, in either form, possibly several separated by commas. Each
+# part of it ends at a character the next cannot start with, so it never backtracks.
+LINK = re.compile(r"\((?:\[[a-z]+-\d+\]\([^)]*\)|#\d+)(?:,\s*(?:\[[a-z]+-\d+\]\([^)]*\)|#\d+))*\)")
 # A sentence end followed by the start of another sentence.
 SENTENCE_BREAK = re.compile(r"[.!?…][\"'”»)]*\s+[\"'„«(]*[A-ZÄÖÜ0-9]")
 
@@ -44,9 +45,21 @@ def current_entries(text: str) -> list[str]:
     return entries
 
 
+def without_links(entry: str) -> str:
+    """The entry without the ticket links at its end and the full stop after the last of them."""
+    text = entry.rstrip()
+    end = len(text) - 1 if text.endswith(".") else len(text)
+    stripped = False
+    for link in reversed(list(LINK.finditer(text, 0, end))):
+        if link.end() != end:
+            break
+        end, stripped = len(text[: link.start()].rstrip()), True
+    return text[:end] if stripped else entry
+
+
 def problems(entry: str) -> list[str]:
     """What is wrong with one entry; empty when it is fine."""
-    body = LINK.sub("", entry).strip()
+    body = without_links(entry).strip()
     found = []
     words = len(body.split())
     if words > LIMIT:
