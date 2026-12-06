@@ -75,7 +75,7 @@ The scripts in `conformance/tools/` are not a package. They load each other with
 
 ## Rules that are easy to break
 
-- An example type is published as its description, `<Type>.<version>.json`, one version of each type; its `.avsc` is derived by `example_schemas.py` and never edited by hand. Below 1.0, compatibility with earlier releases is not kept: a change edits the description and regenerates the schema, the fingerprints, the examples and the vectors. The namespace `axt` and every namespace beginning with `axt.` are reserved for this repository.
+- An example type is published as its description, `<Type>.<version>.json`; its `.avsc` is derived by `example_schemas.py` and never edited by hand. A published version is never changed: a change is a new version in a new file (`spec/types.md`, section 3.2; `CONTRIBUTING.md`), from which the schema, the fingerprints, the examples and the vectors are regenerated. The namespace `axt` and every namespace beginning with `axt.` are reserved for this repository.
 - A number that a definition holds, such as a limit, is not restated in a spec document or a script: it is named (`envelope.message`) and read from its definition.
 - Every field of a type carries a `doc`; `example_types.py` checks this and the other rules of `spec/types.md`, section 5.
 - Each entry of the changelog's current section is one sentence of at most 25 words, the ticket link at its end not counted; CI enforces it. It says what changed for the user, not how or why.

@@ -11,7 +11,6 @@ import importlib.util
 import json
 import subprocess
 import sys
-import tomllib
 from pathlib import Path
 from types import ModuleType
 from typing import Any
@@ -102,8 +101,10 @@ def test_the_limits_file_is_valid_and_named_by_the_specification() -> None:
     schema = json.loads(LIMITS.with_name("limits.schema.json").read_text(encoding="utf-8"))
     assert load(RUNNER).validate(doc, schema, schema) == []
     assert set(schema["properties"]["limits"]["required"]) == set(doc["limits"])
-    project = tomllib.loads((REPO / "pyproject.toml").read_text(encoding="utf-8"))["project"]
-    assert doc["specification"] == project["version"]
+    vectors = json.loads((REPO / "vectors" / "encoding" / "encoding.json").read_text(encoding="utf-8"))
+    assert doc["specification"] == vectors["specification"], (
+        "the limits are of the specification the vectors are for"
+    )
     spec = "".join(p.read_text(encoding="utf-8") for p in sorted((REPO / "spec").glob("*.md")))
     assert [k for k in doc["limits"] if f"`{k}`" not in spec] == []
 
