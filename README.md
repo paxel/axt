@@ -51,14 +51,20 @@ An example: an appointment kept in cat-a-log, such as a visit to the vet, is sen
 | [conformance/](conformance/README.md) | The conformance suite every library must pass                                      |
 | [relay/](relay/README.md)             | The reference relay                                                                |
 | [site/](site/)                        | The sources of the documentation site                                              |
+| [scripts/](scripts/)                  | The build of the documentation site                                                |
+| [tools/](tools/)                      | The repository's own checks, such as the changelog check                           |
+| [tests/](tests/)                      | The tests CI runs: the suite, the vectors, the example scripts and the site build  |
+| [fuzz/](fuzz/)                        | Fuzz targets for the reference relay and the metadata checks                       |
+| [docs/](docs/)                        | The architecture decisions, the guidance for agents and the AXT symbol             |
 
 ## Libraries
 
 Each library lives in a repository of its own, is versioned on its own and is published to its language's registry. It states the AXT version it conforms to, and its CI runs the conformance suite of that AXT release against it.
 
-| Language | Repository                                            | Package                   | Conforms to |
-| -------- | ----------------------------------------------------- | ------------------------- | ----------- |
-| Dart     | [paxel/axt-dart](https://github.com/paxel/axt-dart)   | `axt_protocol` on pub.dev | in progress |
+| Language | Repository                                          | Package                     | Conforms to |
+| -------- | --------------------------------------------------- | --------------------------- | ----------- |
+| Dart     | [paxel/axt-dart](https://github.com/paxel/axt-dart) | `axt_protocol` on pub.dev   | AXT 0.2.0   |
+| Rust     | [paxel/axt-rust](https://github.com/paxel/axt-rust) | `axt-protocol` on crates.io | AXT 0.2.0   |
 
 ## Specification
 

@@ -35,7 +35,7 @@ With Docker, build with `docker build -t axt-relay -f relay/Containerfile .`. Th
 
 ### TLS
 
-Apps reach a relay only over HTTPS ([spec/transports.md](../spec/transports.md), section 5.7). The reference relay does not do TLS itself: it runs behind a reverse proxy that terminates TLS, and must not be reachable without it. The proxy must accept bodies of at least 17,301,553 bytes, wait more than 60 seconds for a response, and pass `Authorization` unchanged without logging it; log lines that hold a request path and a client address must be deleted within 7 days. The access log of a proxy holds both, and so does its error log for a request that fails, in nginx and in Caddy: turn the access log off and keep the error log for at most 7 days ([spec/relay.md](../spec/relay.md), sections 6 and 7.2).
+Apps reach a relay only over HTTPS ([spec/transports.md](../spec/transports.md), section 5.7). The reference relay does not do TLS itself: it runs behind a reverse proxy that terminates TLS, and must not be reachable without it. The proxy must accept bodies of at least `transports.sealed_message` bytes ([types/axt/limits.json](../types/axt/limits.json)), wait more than 60 seconds for a response, and pass `Authorization` unchanged without logging it; log lines that hold a request path and a client address must be deleted within 7 days. The access log of a proxy holds both, and so does its error log for a request that fails, in nginx and in Caddy: turn the access log off and keep the error log for at most 7 days ([spec/relay.md](../spec/relay.md), sections 6 and 7.2).
 
 With [Caddy](https://caddyserver.com/), which obtains the certificate itself and writes no access log unless told to:
 

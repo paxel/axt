@@ -1,6 +1,6 @@
 # Envelope and encoding
 
-Status: released in 0.1.0. A change to this document is a new version of AXT, with its entry in [CHANGELOG.md](../CHANGELOG.md).
+Status: released in 0.1.0, changed in 0.2.0. A change to this document is a new version of AXT, with its entry in [CHANGELOG.md](../CHANGELOG.md).
 
 This document defines how AXT messages travel as bytes: the envelope every message is wrapped in, its encoding in a live connection and in a file, the fingerprints that name schemas, schema resolution, the representation of strings, times and ids, the size limits, and the media type and file extension.
 

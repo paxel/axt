@@ -11,6 +11,8 @@ AXT uses two licensing schemes: one for the standard itself and one for code.
 | `conformance/` | The conformance suite, and the scripts that produce the vectors and the examples       | Apache License 2.0 or MIT, at your option | `Apache-2.0 OR MIT` |
 | `tools/`       | The repository's own checks, such as the changelog check                               | Apache License 2.0 or MIT, at your option | `Apache-2.0 OR MIT` |
 | `relay/`       | The reference relay                                                                    | Apache License 2.0 or MIT, at your option | `Apache-2.0 OR MIT` |
+| `fuzz/`        | The fuzz targets of the reference relay and the metadata checks                        | Apache License 2.0 or MIT, at your option | `Apache-2.0 OR MIT` |
+| `tests/`       | The tests CI runs: the suite, the vectors, the examples and the site build             | Apache License 2.0 or MIT, at your option | `Apache-2.0 OR MIT` |
 | `site/`        | The pages of the documentation site                                                    | CC0 1.0 Universal                         | `CC0-1.0`           |
 | `site/assets/` | The style sheet and the script of the site; its favicon is the CC0 one of `docs/logo/` | Apache License 2.0 or MIT, at your option | `Apache-2.0 OR MIT` |
 | `scripts/`     | The build of the documentation site, tested by `tests/site/`                           | Apache License 2.0 or MIT, at your option | `Apache-2.0 OR MIT` |
