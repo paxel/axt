@@ -15,6 +15,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning: [S
 - TypeScript stays 6.0.3: typescript-eslint accepts nothing newer ([axt-1055](https://github.com/paxel/axt/issues/64)).
 - Workflow actions: paxel/gates v1.3.0 → v1.4.1, ossf/scorecard-action v2.5.0 → v2.6.0, github/codeql-action v4.39.3 → v4.39.5 ([axt-1055](https://github.com/paxel/axt/issues/64)).
 - tzdata 2026.2 → 2026.6 ([axt-1055](https://github.com/paxel/axt/issues/64)).
+- cross-spawn 7.1.0 → 7.1.2 and minimatch 11.0.9 → 11.0.10, for GHSA-w3gc-668g-rf8f and GHSA-3924-r96c-gp9w ([axt-1055](https://github.com/paxel/axt/issues/64)).
 
 ---
 
