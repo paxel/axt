@@ -14,6 +14,18 @@
   --steel: #4f5d6b; /* the axe's head */
   --code-bg: #eceff1;
   --mark-bg: color-mix(in srgb, var(--brand) 25%, transparent);
+  /* the bricks: one colour per kind of value, a lit top edge and a dark lower edge */
+  --brick-text: #2f6fd6;
+  --brick-number: #c0620f;
+  --brick-time: #2a8a52;
+  --brick-choice: #d9a800;
+  --brick-bytes: #6f7786;
+  --brick-composite: #c8372d;
+  --brick-relation: #7b4fc9;
+  --brick-extension: #12807f;
+  --brick-container: #5a6672;
+  --brick-edge: rgba(0, 0, 0, 0.28);
+  --brick-shine: rgba(255, 255, 255, 0.35);
 
   --font-display: "Newsreader", Georgia, "Times New Roman", serif;
   --font-body: "Public Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -41,6 +53,17 @@
     --steel: #9fb0bf;
     --code-bg: #0f161d;
     --mark-bg: color-mix(in srgb, var(--brand) 25%, transparent);
+    --brick-text: #3f7fe0;
+    --brick-number: #d9761f;
+    --brick-time: #2f9e5f;
+    --brick-choice: #e6b912;
+    --brick-bytes: #7d8596;
+    --brick-composite: #d4453a;
+    --brick-relation: #8b62d8;
+    --brick-extension: #1b9696;
+    --brick-container: #7f8c99;
+    --brick-edge: rgba(0, 0, 0, 0.5);
+    --brick-shine: rgba(255, 255, 255, 0.22);
   }
 }
 
@@ -57,6 +80,17 @@
   --steel: #9fb0bf;
   --code-bg: #0f161d;
   --mark-bg: color-mix(in srgb, var(--brand) 25%, transparent);
+  --brick-text: #3f7fe0;
+  --brick-number: #d9761f;
+  --brick-time: #2f9e5f;
+  --brick-choice: #e6b912;
+  --brick-bytes: #7d8596;
+  --brick-composite: #d4453a;
+  --brick-relation: #8b62d8;
+  --brick-extension: #1b9696;
+  --brick-container: #7f8c99;
+  --brick-edge: rgba(0, 0, 0, 0.5);
+  --brick-shine: rgba(255, 255, 255, 0.22);
 }
 
 /* ---------- base ---------- */
@@ -1059,4 +1093,242 @@ h3:hover .anchor,
   pre {
     white-space: pre-wrap;
   }
+}
+
+/* ---------- bricks ---------- */
+
+/* The picture of a type: each field a flat brick, a composite a plate, a list a stack. */
+.brick-picture {
+  margin: 1rem 0 1.5rem;
+}
+
+.brick-bench {
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  padding: 1rem;
+  overflow-x: auto;
+}
+
+.brick-set {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: flex-start;
+}
+
+.brick-text {
+  --c: var(--brick-text);
+}
+.brick-number {
+  --c: var(--brick-number);
+}
+.brick-time {
+  --c: var(--brick-time);
+}
+.brick-choice {
+  --c: var(--brick-choice);
+  --brick-ink: #1b2430;
+}
+.brick-bytes {
+  --c: var(--brick-bytes);
+}
+.brick-composite {
+  --c: var(--brick-composite);
+}
+.brick-relation {
+  --c: var(--brick-relation);
+}
+.brick-extension {
+  --c: var(--brick-extension);
+}
+.brick-container {
+  --c: var(--brick-container);
+}
+
+a.brick {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 7.5rem;
+  padding: 0.5rem 0.75rem 0.7rem;
+  border-radius: 4px;
+  background: var(--c);
+  color: var(--brick-ink, #ffffff);
+  text-decoration: none;
+  box-shadow:
+    inset 0 2px 0 var(--brick-shine),
+    inset 0 -5px 0 var(--brick-edge),
+    0 2px 0 var(--brick-edge);
+  transition: transform var(--ease);
+}
+
+a.brick:hover {
+  transform: translateY(-2px);
+  color: var(--brick-ink, #ffffff);
+}
+
+a.brick:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  a.brick,
+  a.brick:hover {
+    transition: none;
+    transform: none;
+  }
+}
+
+.brick-name {
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.brick-kind {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  opacity: 0.85;
+  white-space: nowrap;
+}
+
+/* an optional field: a dashed inner border */
+.brick-optional::after {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border: 1.5px dashed var(--brick-shine);
+  border-radius: 3px;
+  pointer-events: none;
+}
+
+/* the parts of a time value, the fields of its published record, set into the brick */
+.brick-parts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 0.35rem;
+  max-width: 16rem;
+}
+
+.brick-parts span {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  font-weight: 600;
+  color: #ffffff;
+  background: var(--brick-number);
+  border-radius: 2px;
+  padding: 2px 6px 4px;
+  white-space: nowrap;
+  box-shadow:
+    inset 0 1px 0 var(--brick-shine),
+    inset 0 -2px 0 var(--brick-edge);
+}
+
+.brick-parts .brick-part-optional {
+  outline: 1.5px dashed var(--brick-shine);
+  outline-offset: -3px;
+}
+
+/* a composite: a plate in its colour that carries its own bricks */
+.brick-plate {
+  --c: var(--brick-composite);
+  display: inline-block;
+  max-width: 100%;
+  border: 2px solid var(--c);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--c) 12%, var(--surface));
+  box-shadow: 0 3px 0 var(--brick-edge);
+}
+
+.brick-plate > a.brick {
+  display: flex;
+  width: 100%;
+  border-radius: 3px 3px 0 0;
+}
+
+.brick-plate-bricks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  align-items: flex-start;
+  padding: 0.75rem;
+}
+
+/* a list or a map: its item brick stacked, with the count of the stack */
+.brick-stack {
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+  padding: 0 8px 8px 0;
+}
+
+.brick-stack::before,
+.brick-stack::after {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  border-radius: 4px;
+  background: var(--c);
+}
+
+.brick-stack::before {
+  inset: 8px 0 0 8px;
+  opacity: 0.45;
+}
+
+.brick-stack::after {
+  inset: 4px;
+  opacity: 0.7;
+}
+
+.brick-stack > * {
+  position: relative;
+  z-index: 1;
+}
+
+.brick-count {
+  position: absolute;
+  z-index: 2;
+  right: -4px;
+  bottom: -4px;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--bg);
+  background: var(--ink);
+  border-radius: 10px;
+  padding: 1px 7px;
+}
+
+.brick-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.9rem;
+  margin: 0.6rem 0 0;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.brick-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.brick-legend i {
+  display: inline-block;
+  width: 18px;
+  height: 12px;
+  border-radius: 2px;
+  background: var(--c);
+  box-shadow: inset 0 -3px 0 var(--brick-edge);
+}
+
+.brick-legend i.brick-legend-optional {
+  background: transparent;
+  border: 1.5px dashed var(--muted);
+  box-shadow: none;
 }

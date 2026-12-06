@@ -5,6 +5,10 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning: [S
 
 ## [0.3.0]
 
+### Added
+
+- The example type pages and the Bricks page draw each type's fields as bricks, with composites as plates and lists as stacks. ([axt-1054](https://github.com/paxel/axt/issues/63))
+
 ### Internal
 - ruff 0.17.3 → 0.17.6, coverage 7.17.3 → 7.17.5, packaging 26.3 → 26.4 ([axt-1055](https://github.com/paxel/axt/issues/64)).
 - eslint 10.13.0 → 10.16.0, prettier → 3.10.1, typescript-eslint 8.73.0 → 8.74.0, eslint-config-prettier → 10.1.9, @types/node → 26.6.11 ([axt-1055](https://github.com/paxel/axt/issues/64)).
