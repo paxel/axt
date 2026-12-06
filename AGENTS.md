@@ -20,7 +20,7 @@ Single-context: `CONTEXT.md` and `docs/adr/` at the repo root. See `docs/agents/
 
 ## What this repository is
 
-AXT (Avro eXchange Transfer) is a draft open standard below 1.0 for exchanging typed records between small apps. The repository is specification first: the documents in `spec/` are the product, and all code is Python that checks the specification, produces its test vectors or serves as a reference. There is no build step. The repository is a Python stack of the [paxel/gates](https://github.com/paxel/gates) standard: `pyproject.toml` and `uv.lock` pin what the scripts need, and CI runs the standard's gates. Libraries live in repositories of their own (`axt-<language>`, listed in README.md); a library runs the conformance suite of the AXT release it conforms to, as conformance/README.md describes.
+AXT (Avro eXchange Transfer) is a draft open standard below 1.0 for exchanging typed records between small apps. The repository is specification first: the documents in `spec/` are the product. Its Python checks the specification, produces its test vectors or serves as a reference; its JavaScript in `scripts/` builds the documentation site from `site/` and `spec/` into `site-dist/`. It has two stacks of the [paxel/gates](https://github.com/paxel/gates) standard: Python (`pyproject.toml`, `uv.lock`) and the site's tooling (`package.json`, `package-lock.json`); CI runs the gates of both. Libraries live in repositories of their own (`axt-<language>`, listed in README.md); a library runs the conformance suite of the AXT release it conforms to, as conformance/README.md describes.
 
 ## Commands
 
@@ -34,6 +34,8 @@ uv run ruff check .
 uv run mypy .
 uv run pytest --cov
 ```
+
+CI also runs the `ts` gate of the site: prettier, eslint, tsc and the site tests. Locally, `npm ci` installs the tooling, `npm run site` builds the site into `site-dist/`, and `npm run site:test` runs `tests/site/`.
 
 `uv run pytest` runs the conformance suite against the reference adapter and the reference relay, compares the committed vectors with the generator's output, runs every example script, the relay's tests and the changelog check (`tests/test_conformance.py`). Single parts:
 
@@ -52,7 +54,7 @@ python3 tools/changelog_check.py CHANGELOG.md                                # t
 
 The runner has no filter finer than a category. The relay, its adapter and its tests need the standard library only.
 
-The coverage ratchet (`coverage-floors.toml`) fails CI when line coverage falls below the floor. After a rise, the ratchet of paxel/gates raises the floor and rewrites `.github/badges/coverage-python.json`; both are committed with the change that earned them.
+The coverage ratchet (`coverage-floors.toml`) fails CI when the line coverage of a part (`python`, `site`) falls below its floor. After a rise, the ratchet of paxel/gates raises the floor and rewrites `.github/badges/coverage-<part>.json`; both are committed with the change that earned them.
 
 ## Architecture
 
@@ -73,14 +75,14 @@ The scripts in `conformance/tools/` are not a package. They load each other with
 
 ## Rules that are easy to break
 
-- An example type is published as its description, `<Type>.<version>.json`, one version of each type; its `.avsc` is derived by `example_schemas.py` and never edited by hand. Compatibility with 0.1.0 is not kept: a change edits the description and regenerates the schema, the fingerprints, the examples and the vectors. The namespace `axt` and every namespace beginning with `axt.` are reserved for this repository.
+- An example type is published as its description, `<Type>.<version>.json`; its `.avsc` is derived by `example_schemas.py` and never edited by hand. A published version is never changed: a change is a new version in a new file (`spec/types.md`, section 3.2; `CONTRIBUTING.md`), from which the schema, the fingerprints, the examples and the vectors are regenerated. The namespace `axt` and every namespace beginning with `axt.` are reserved for this repository.
 - A number that a definition holds, such as a limit, is not restated in a spec document or a script: it is named (`envelope.message`) and read from its definition.
 - Every field of a type carries a `doc`; `example_types.py` checks this and the other rules of `spec/types.md`, section 5.
 - Each entry of the changelog's current section is one sentence of at most 25 words, the ticket link at its end not counted; CI enforces it. It says what changed for the user, not how or why.
 - Every key, secret and certificate in the scripts and vectors is a test value of `spec/keys.md`, section 7.1.
 - A change to the conformance suite that a conforming library no longer passes is a change to the specification and needs a compatibility note. Changes are agreed in a GitHub issue before a pull request (`CONTRIBUTING.md`).
 - The specification uses the key words of BCP 14 (MUST, SHOULD, MAY) in capitals only where they are meant normatively.
-- Licences differ by directory: `spec/`, `types/` and `vectors/` are CC0 1.0; code is Apache-2.0 OR MIT and carries the line `# SPDX-License-Identifier: Apache-2.0 OR MIT` at its top.
+- Licences differ by directory (LICENSING.md): `spec/`, `types/`, `vectors/`, `docs/logo/` and the pages of `site/` are CC0 1.0; code is Apache-2.0 OR MIT and carries `SPDX-License-Identifier: Apache-2.0 OR MIT` in a comment at its top (`#` in Python, `//` in JavaScript).
 - Lint and types are strict: ruff with the rule set of paxel/gates (`ruff.toml`) and `mypy --strict`. Asserts are allowed in `conformance/`, where every check of the specification's examples is one.
 - `summer` takes changes only by pull request with green CI. The standard asks for `CLAUDE.md` to hold only `@AGENTS.md`, so guidance for agents goes into this file.
 - The subject of a commit for a ticket begins with the ticket in brackets, such as `[axt-1019] Regenerate the examples, vectors and conformance cases`.

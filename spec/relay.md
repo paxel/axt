@@ -1,6 +1,6 @@
 # Relay
 
-Status: written, 0.1.0.
+Status: released in 0.1.0, changed in 0.2.0.
 
 This document describes the reference relay of the repository, [relay/axt_relay.py](../relay/axt_relay.py): how it implements the relay's interface, the limits it chooses within the specification, how it stores messages, what it logs, how it is run, and its test mode.
 

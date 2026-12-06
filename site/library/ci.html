@@ -7,10 +7,10 @@
 
 <h2>The release archive</h2>
 <p>
-  Each AXT release publishes an archive of its tagged tree, such as <code>axt-0.1.0.tar.gz</code>
-  of <a href="https://github.com/paxel/axt/releases/tag/v0.1.0">v0.1.0</a>. It holds the
+  Each AXT release publishes an archive of its tagged tree, such as <code>axt-0.2.0.tar.gz</code>
+  of <a href="https://github.com/paxel/axt/releases/tag/v0.2.0">v0.2.0</a>. It holds the
   specification, the types, the vectors, the conformance suite and the reference relay, under one
-  directory, <code>axt-0.1.0/</code>. The release also carries a build provenance attestation of
+  directory, <code>axt-0.2.0/</code>. The release also carries a build provenance attestation of
   the archive.
 </p>
 
@@ -28,7 +28,7 @@
   <li>
     <strong>Verify.</strong> The CI downloads the archive, checks its SHA-256 against the pin and
     checks the release's build provenance attestation:
-    <pre><code class="language-text">gh attestation verify axt-0.1.0.tar.gz --repo paxel/axt</code></pre>
+    <pre><code class="language-text">gh attestation verify axt-0.2.0.tar.gz --repo paxel/axt</code></pre>
     Then it extracts the archive.
   </li>
   <li>

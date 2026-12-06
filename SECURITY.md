@@ -2,7 +2,7 @@
 
 ## Supported versions
 
-AXT is a draft; no version has been released yet. Once versions are released, only the latest one gets security fixes.
+AXT is a draft below 1.0; its releases are listed in [CHANGELOG.md](CHANGELOG.md). Only the latest release gets security fixes.
 
 ## Reporting a vulnerability
 
