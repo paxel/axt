@@ -36,6 +36,7 @@
     <ul>
       <li><code>axt.related</code>, the default. It says only that the two are related; the note can say how.</li>
       <li><code>axt.parent</code>: the target is a parent of the record, in any sense, by birth, adoptive, foster, a guardian or a parent task. Its optional attribute <code>role</code> says which, as free text; <code>mother</code> and <code>father</code> name the parents by birth. Start and end are when the parenthood began and ended.</li>
+      <li><code>axt.located_at</code>: the record is or was at the target, one relation per stay, from the day it arrived to the day it left. Point it at a Place record where you can; any other record, such as a Person, or a <code>geo:</code> URI works too. It has no attributes; the note says what kind of stay it was.</li>
     </ul>
   </li>
   <li>A receiver never rejects a relation for a kind it does not know. It keeps the relation and shows it plainly: its kind's name, its target, its note, its times and its attributes (<a href="../spec/fields.html#section-11-2">section 11.2</a>).</li>

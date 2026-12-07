@@ -748,6 +748,36 @@ RELATION_VALID = [
         ),
     ),
     (
+        "a cat's stays by axt.located_at: a foster home, then a person, and now a point given by a geo URI",
+        "Pet",
+        variant2(
+            "Pet",
+            relation(
+                "6f8bad1e-4a6c-4e85-bf9b-3d5f7b9d1e57",
+                record_target(
+                    "9abc3e5f-7b9d-4fa6-8c3d-5e7a9cbd3f68", "axt.example.v1.Place", "Foster home Weber"
+                ),
+                kind="axt.located_at",
+                note="Foster stay",
+                start=floating(2021, 6, 1, 0, 0),
+                end=floating(2021, 8, 15, 0, 0),
+            ),
+            relation(
+                "7a9cbe2f-5b7d-4f96-8cac-4e6a8cae2f68",
+                record_target(VET_ID, "axt.example.v1.Person", "Dr. Anna Maria Schmidt", OTHER_SENDER),
+                kind="axt.located_at",
+                start=floating(2021, 8, 15, 0, 0),
+                end=floating(2022, 1, 10, 0, 0),
+            ),
+            relation(
+                "8badcf3a-6c8e-4fa7-9dbd-5f7b9dbf3a79",
+                outside("geo:52.5163,13.3777", "At home"),
+                kind="axt.located_at",
+                start=floating(2022, 1, 10, 0, 0),
+            ),
+        ),
+    ),
+    (
         "a relation from a floating start to a floating end",
         "Task",
         variant2("Task", dict(R0, start=floating(2026, 1, 1, 0, 0), end=floating(2026, 2, 1, 0, 0))),
