@@ -2,6 +2,16 @@
 
 Changes of released versions before the current one, newest first.
 
+## [0.3.2] - 2026-12-06
+
+### Changed
+
+- The site shows every table as indented bullets, each row led by its first cell, so pages read well in narrow windows. ([axt-1061](https://github.com/paxel/axt/issues/77))
+
+### Fixed
+
+- The What's new page names 0.3.1 as released instead of not released yet. ([axt-1060](https://github.com/paxel/axt/issues/75))
+
 ## [0.3.1] - 2026-12-06
 
 ### Fixed

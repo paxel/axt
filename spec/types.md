@@ -1,6 +1,6 @@
 # Example types
 
-Status: released in 0.1.0, changed in 0.2.0. A change to this document is a new version of AXT, with its entry in [CHANGELOG.md](../CHANGELOG.md). Section 3 applies to the example types.
+Status: released in 0.1.0, changed in 0.4.0. A change to this document is a new version of AXT, with its entry in [CHANGELOG.md](../CHANGELOG.md). Section 3 applies to the example types.
 
 This document defines the example types that apps can use without agreeing first, the names and versions of types, what it means to replace an example type, the rules every example type follows, the hints a receiver may use to show a record whose type it does not know, and the relations with which a record links to other records and to things outside AXT.
 
@@ -177,6 +177,7 @@ The example types are in [types/axt/example/v1/](../types/axt/example/v1/), each
 | `Pet`         | `name`         | `name`, `species`, `breed`, `sex` (`UNKNOWN`, `FEMALE`, `MALE`), `neutered`, `birthday` (`axt.Date`), `microchip`, `notes`                                                       |
 | `Measurement` | `quantity`     | `quantity`, `value`, `unit` (UCUM), `measured_at` (`axt.DateTime`, instant), `subject`, `notes`                                                                                  |
 | `Document`    | `title`        | `title`, `file_name`, `media_type`, `content` (bytes), `dated` (`axt.Date`), `notes`                                                                                             |
+| `Place`       | `name`         | `name`, `address` (one, or `null`), `phones`, `emails`, `website`, `position` (latitude and longitude, WGS 84, or `null`), `geo` (a `geo` URI), `notes`                          |
 
 Each type has, as its last two fields, `relations`, a field of the relation brick (section 8), and `extensions`, a field of the extension brick (section 9).
 
@@ -189,6 +190,7 @@ Note, Task, Appointment, Person and Car are the example types named when the sco
 - **Pet**: the animal a pet log is about. Its other records, such as a vet appointment or a weight, concern one pet.
 - **Measurement**: one value at a point in time, such as a pet's weight, a blood pressure reading or a tally of glasses of water. Its unit is a UCUM code, so that values from different apps can be compared and added up; a count has the unit `1`, or an annotation alone such as `{glass}`.
 - **Document**: a file with a title and a date, such as a scanned vet invoice or a vaccination certificate. The file travels in the record, within the message limit, `envelope.message` ([envelope.md](envelope.md), section 8).
+- **Place**: a home, a practice, a shop or any other site, to which records are linked by relations, such as the foster home a pet stays at ([fields.md](fields.md), section 11.2, `axt.located_at`). Added in 0.4.0 for cat-a-log, whose foster homes are neither a Person nor a part of one. `position` holds a point for any map; `geo` may say more, such as an altitude, an uncertainty or another reference system, and a sender whose `geo` is a point of WGS 84 gives it in `position` as well.
 
 ### 7.3 Fingerprints
 
@@ -201,6 +203,7 @@ Note, Task, Appointment, Person and Car are the example types named when the sco
 | `axt.example.v1.Note` | 1 | [Note.1.avsc](../types/axt/example/v1/Note.1.avsc) | `0x7ce83c7900093771` | `71 37 09 00 79 3c e8 7c` |
 | `axt.example.v1.Person` | 1 | [Person.1.avsc](../types/axt/example/v1/Person.1.avsc) | `0xf170f92b8540a13f` | `3f a1 40 85 2b f9 70 f1` |
 | `axt.example.v1.Pet` | 1 | [Pet.1.avsc](../types/axt/example/v1/Pet.1.avsc) | `0xb5d0dab082cb46ea` | `ea 46 cb 82 b0 da d0 b5` |
+| `axt.example.v1.Place` | 1 | [Place.1.avsc](../types/axt/example/v1/Place.1.avsc) | `0xc3e1d54564d01737` | `37 17 d0 64 45 d5 e1 c3` |
 | `axt.example.v1.Task` | 1 | [Task.1.avsc](../types/axt/example/v1/Task.1.avsc) | `0x4e1b59a67c4c64d9` | `d9 64 4c 7c a6 59 1b 4e` |
 | `axt.Relation` | – | [Relation.avsc](../types/axt/Relation.avsc) | `0x190bf11052cf9f10` | `10 9f cf 52 10 f1 0b 19` |
 | `axt.Extension` | – | [Extension.avsc](../types/axt/Extension.avsc) | `0x636f04d4d973a062` | `62 a0 73 d9 d4 04 6f 63` |
@@ -210,7 +213,7 @@ The fingerprints were computed with [conformance/tools/example_types.py](../conf
 - checks that its description is valid ([fields.md](fields.md), section 6), carries the texts that section 5.9 requires, and derives the schema of its `.avsc` file;
 - checks the rules of section 5 that a program can check on the derived schema, among them each time type and `axt.Relation` defined in place as its published schema with the named types defined before it by their full names, and referred to by its full name after it (section 5.2; [time.md](time.md), section 3.1); and that it carries no attribute but `axt.version` outside the published schemas; and checks the published schema of `axt.Relation` by the same rules, with a label and an emoji on each record and field, and that of `axt.Extension`, a record of a name and bytes that defines no other type;
 - checks that the example datum, which holds relations with both kinds of target, keeps the rules of the time types and of the relations and every check of its description ([fields.md](fields.md), section 7), and that each of its zoned times has the offset of its zone at its instant by the zone rules of Python's `zoneinfo`;
-- checks 10 further records that keep every rule, among them an all-day Appointment, a Task due at a floating time and an Appointment whose offset is not that of its zone at the instant, which a receiver does not reject for it ([time.md](time.md), section 6.2); and 17 records with a value that breaks a rule, such as a phone number with spaces, a country name in place of its code, a VIN with the letter O, a Car of the year 1800, a start whose instant does not match its wall clock and a reminder with parts of both signs, each with the field path and the rule or the check of the first such value in the order of the encoding ([metadata.md](metadata.md), section 7.2); and 6 further records with relations, among them 256 relations, one at every limit of its lengths and a kind it does not know, and 18 records with a relation or a value that breaks a rule, among them 257 relations, two relations with one id, a kind without a namespace and a start that is not valid inside a relation;
+- checks 12 further records that keep every rule, among them an all-day Appointment, a Place without address or position, a Task due at a floating time and an Appointment whose offset is not that of its zone at the instant, which a receiver does not reject for it ([time.md](time.md), section 6.2); and 20 records with a value that breaks a rule, such as a phone number with spaces, a latitude north of the pole, a `geo` URI without a scheme, a country name in place of its code, a VIN with the letter O, a Car of the year 1800, a start whose instant does not match its wall clock and a reminder with parts of both signs, each with the field path and the rule or the check of the first such value in the order of the encoding ([metadata.md](metadata.md), section 7.2); and 8 further records with relations, among them a Pet with its parents by `axt.parent` and one with its stays by `axt.located_at`, 256 relations, one at every limit of its lengths and a kind it does not know, and 18 records with a relation or a value that breaks a rule, among them 257 relations, two relations with one id, a kind without a namespace and a start that is not valid inside a relation;
 - computes the Parsing Canonical Form and the CRC-64-AVRO fingerprint, and compares them with those of the Python libraries fastavro 1.13.1 and `avro` 1.12.2, and prints the rows of the table above;
 - encodes one example datum with fastavro, decodes it back, and checks that `avro` decodes the same bytes and encodes them to the same bytes again; both libraries write each target of a relation in its own branch;
 - uses every default once in schema resolution, with both libraries: it writes a datum with the schema without its defaulted fields, and one with the schema whose nested records lack their defaulted fields, and reads both with the full schema;

@@ -239,6 +239,22 @@ DATA: dict[str, dict[str, Any]] = {
         "dated": date(2026, 11, 24),
         "notes": "",
     },
+    "Place": {
+        "name": "Foster home Weber",
+        "address": {
+            "street": "Gartenweg 7",
+            "postal_code": "10117",
+            "locality": "Berlin",
+            "region": "",
+            "country": "DE",
+        },
+        "phones": [{"label": "home", "number": "+49302345678"}],
+        "emails": [{"label": "", "address": "weber@example.org"}],
+        "website": "",
+        "position": {"latitude": 52.5163, "longitude": 13.3777},
+        "geo": "geo:52.5163,13.3777;u=25",
+        "notes": "Takes in up to three cats.",
+    },
 }
 
 
@@ -324,6 +340,7 @@ RELATIONS: dict[str, list[dict[str, Any]]] = {
         )
     ],
     "Measurement": [relation("4b6d8f0a-2c4e-4061-9a3b-5d7f9b1c3e24", MIMI)],
+    "Place": [relation("2b4d6f8a-0c2e-4f41-9a6c-8e0b2d4f6a17", VET, note="The vet the foster home goes to.")],
     "Document": [
         relation(
             "7f9b1d3e-5a7c-4e92-8b0d-2f4a6c8e0b35",
@@ -508,6 +525,16 @@ VALID = [
         variant("Measurement", measured_at=zoned(2026, 7, 1, 8, 0, BERLIN, CEST)),
     ),
     ("a car of the year 1886 and an odometer of 0", "Car", variant("Car", year=1886, odometer=0)),
+    (
+        "a place with neither address nor position, only a name and a website",
+        "Place",
+        variant("Place", address=None, position=None, geo="", phones=[], website="https://tierheim.example/"),
+    ),
+    (
+        "a place at the corners of the ranges: latitude -90 and longitude 180",
+        "Place",
+        variant("Place", position={"latitude": -90.0, "longitude": 180.0}, geo="geo:-90,180"),
+    ),
 ]
 
 # Records of the example types with a value that breaks a rule: (label, type, datum, path, rule). The rule is
@@ -618,6 +645,27 @@ BREACHES = [
         "format",
     ),
     (
+        "a place with a latitude north of the pole",
+        "Place",
+        variant("Place", position={"latitude": 90.5, "longitude": 13.3777}),
+        "position.latitude",
+        "max",
+    ),
+    (
+        "a place with a longitude west of -180",
+        "Place",
+        variant("Place", position={"latitude": 52.5163, "longitude": -180.5}),
+        "position.longitude",
+        "min",
+    ),
+    (
+        "a place whose geo URI has no scheme",
+        "Place",
+        variant("Place", geo="52.5163,13.3777"),
+        "geo",
+        "format",
+    ),
+    (
         "a document with a date that is not valid, after a media type without a subtype",
         "Document",
         variant("Document", media_type="pdf", dated=date(2026, 2, 30)),
@@ -671,6 +719,63 @@ RELATION_VALID = [
         "a relation whose target has no type and no display text, and an id in upper case",
         "Pet",
         variant2("Pet", dict(R0, id=R0["id"].upper(), target=record_target(VET_ID))),
+    ),
+    (
+        "a cat with its mother and its father by axt.parent, and a foster mother for a time",
+        "Pet",
+        variant2(
+            "Pet",
+            relation(
+                "3c5e7a9b-1d3f-4b52-8c6e-0a2c4e6a8b24",
+                record_target("6d8f0b2c-4e6a-4c73-9d0f-2b4d6f8a0c35", "axt.example.v1.Pet", "Luna"),
+                kind="axt.parent",
+                attributes={"role": "mother"},
+            ),
+            relation(
+                "4d6f8b0c-2e4a-4c63-9d7f-1b3d5f7b9c35",
+                record_target("7e9a1c3d-5f7b-4d84-ae1a-3c5e7a9b1d46", "axt.example.v1.Pet", "Tiger"),
+                kind="axt.parent",
+                attributes={"role": "father"},
+            ),
+            relation(
+                "5e7a9c1d-3f5b-4d74-ae8a-2c4e6a8c0d46",
+                record_target("8fab2d4e-6a8c-4e95-bf2b-4d6f8bac2e57", "axt.example.v1.Pet", "Kira"),
+                kind="axt.parent",
+                attributes={"role": "foster"},
+                start=floating(2021, 6, 1, 0, 0),
+                end=floating(2021, 8, 15, 0, 0),
+            ),
+        ),
+    ),
+    (
+        "a cat's stays by axt.located_at: a foster home, then a person, and now a point given by a geo URI",
+        "Pet",
+        variant2(
+            "Pet",
+            relation(
+                "6f8bad1e-4a6c-4e85-bf9b-3d5f7b9d1e57",
+                record_target(
+                    "9abc3e5f-7b9d-4fa6-8c3d-5e7a9cbd3f68", "axt.example.v1.Place", "Foster home Weber"
+                ),
+                kind="axt.located_at",
+                note="Foster stay",
+                start=floating(2021, 6, 1, 0, 0),
+                end=floating(2021, 8, 15, 0, 0),
+            ),
+            relation(
+                "7a9cbe2f-5b7d-4f96-8cac-4e6a8cae2f68",
+                record_target(VET_ID, "axt.example.v1.Person", "Dr. Anna Maria Schmidt", OTHER_SENDER),
+                kind="axt.located_at",
+                start=floating(2021, 8, 15, 0, 0),
+                end=floating(2022, 1, 10, 0, 0),
+            ),
+            relation(
+                "8badcf3a-6c8e-4fa7-9dbd-5f7b9dbf3a79",
+                outside("geo:52.5163,13.3777", "At home"),
+                kind="axt.located_at",
+                start=floating(2022, 1, 10, 0, 0),
+            ),
+        ),
     ),
     (
         "a relation from a floating start to a floating end",
