@@ -3,15 +3,11 @@
 All notable changes to AXT are documented in this file.
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning: [SemVer](https://semver.org/).
 
-## [0.3.2]
+## [0.4.0]
 
 ### Changed
 
-- The site shows every table as indented bullets, each row led by its first cell, so pages read well in narrow windows. ([axt-1061](https://github.com/paxel/axt/issues/77))
-
-### Fixed
-
-- The What's new page names 0.3.1 as released instead of not released yet. ([axt-1060](https://github.com/paxel/axt/issues/75))
+- The specification is version 0.4.0, numbered like its release again; the vectors, the limits and the relay interface name it. ([axt-1062](https://github.com/paxel/axt/issues/79))
 
 ---
 
