@@ -548,8 +548,8 @@
                   "kind": {
                     "axt.DoubleField": {
                       "default": null,
-                      "min": -90,
-                      "max": 90,
+                      "min": -90.0,
+                      "max": 90.0,
                       "unit": "deg",
                       "placeholder": "",
                       "example": ""
@@ -578,8 +578,8 @@
                   "kind": {
                     "axt.DoubleField": {
                       "default": null,
-                      "min": -180,
-                      "max": 180,
+                      "min": -180.0,
+                      "max": 180.0,
                       "unit": "deg",
                       "placeholder": "",
                       "example": ""
