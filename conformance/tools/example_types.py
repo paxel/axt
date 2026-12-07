@@ -721,6 +721,33 @@ RELATION_VALID = [
         variant2("Pet", dict(R0, id=R0["id"].upper(), target=record_target(VET_ID))),
     ),
     (
+        "a cat with its mother and its father by axt.parent, and a foster mother for a time",
+        "Pet",
+        variant2(
+            "Pet",
+            relation(
+                "3c5e7a9b-1d3f-4b52-8c6e-0a2c4e6a8b24",
+                record_target("6d8f0b2c-4e6a-4c73-9d0f-2b4d6f8a0c35", "axt.example.v1.Pet", "Luna"),
+                kind="axt.parent",
+                attributes={"role": "mother"},
+            ),
+            relation(
+                "4d6f8b0c-2e4a-4c63-9d7f-1b3d5f7b9c35",
+                record_target("7e9a1c3d-5f7b-4d84-ae1a-3c5e7a9b1d46", "axt.example.v1.Pet", "Tiger"),
+                kind="axt.parent",
+                attributes={"role": "father"},
+            ),
+            relation(
+                "5e7a9c1d-3f5b-4d74-ae8a-2c4e6a8c0d46",
+                record_target("8fab2d4e-6a8c-4e95-bf2b-4d6f8bac2e57", "axt.example.v1.Pet", "Kira"),
+                kind="axt.parent",
+                attributes={"role": "foster"},
+                start=floating(2021, 6, 1, 0, 0),
+                end=floating(2021, 8, 15, 0, 0),
+            ),
+        ),
+    ),
+    (
         "a relation from a floating start to a floating end",
         "Task",
         variant2("Task", dict(R0, start=floating(2026, 1, 1, 0, 0), end=floating(2026, 2, 1, 0, 0))),

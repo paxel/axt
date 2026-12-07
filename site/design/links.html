@@ -32,7 +32,12 @@
 <h3>Kinds</h3>
 <ul>
   <li>A kind is named like a type, in your app's own namespace, such as <code>org.example.catalog.vet</code>. Your app gives each kind its meaning, what its start and end mean, and its attributes (<a href="../spec/fields.html#section-11-2">section 11.2</a>).</li>
-  <li>The one kind AXT defines is <code>axt.related</code>, the default. It says only that the two are related; the note can say how (<a href="../spec/fields.html#section-11-2">section 11.2</a>).</li>
+  <li>AXT defines these kinds (<a href="../spec/fields.html#section-11-2">section 11.2</a>):
+    <ul>
+      <li><code>axt.related</code>, the default. It says only that the two are related; the note can say how.</li>
+      <li><code>axt.parent</code>: the target is a parent of the record, in any sense, by birth, adoptive, foster, a guardian or a parent task. Its optional attribute <code>role</code> says which, as free text; <code>mother</code> and <code>father</code> name the parents by birth. Start and end are when the parenthood began and ended.</li>
+    </ul>
+  </li>
   <li>A receiver never rejects a relation for a kind it does not know. It keeps the relation and shows it plainly: its kind's name, its target, its note, its times and its attributes (<a href="../spec/fields.html#section-11-2">section 11.2</a>).</li>
 </ul>
 

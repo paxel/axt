@@ -1703,7 +1703,7 @@ def relation_vectors(c: Category, texts: dict[str, str], record_vector: Callable
     # The further records with relations and those that break a rule (example_types.py). decode_record
     # rejects a relation that breaks a rule of spec/fields.md, section 11.4, as a time value that is not
     # valid; a value that only breaks a check of an attribute is taken (spec/conformance.md, section 5.2).
-    assert (len(rules.RELATION_VALID), len(rules.RELATION_BREACHES)) == (6, 18)
+    assert (len(rules.RELATION_VALID), len(rules.RELATION_BREACHES)) == (7, 18)
     for label, key, datum in rules.RELATION_VALID:
         name = key.split(".")[0]
         record_vector(
@@ -7597,7 +7597,7 @@ COUNTS = {
         {"decode_message": 17, "decode_body": 37},
     ),
     # 0.1.0, the relations of 0.2.0 and the place of 0.4.0 (spec/conformance.md, sections 7.5 and 7.6).
-    "types": ({"fingerprint": 11, "decode_record": 109}, {"decode_record": 43}),
+    "types": ({"fingerprint": 11, "decode_record": 110}, {"decode_record": 43}),
     "time": (
         {"fingerprint": 4, "decode_record": 81, "resolve_date_time": 10, "add_duration": 22},
         {"decode_record": 46},
