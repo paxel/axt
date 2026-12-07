@@ -29,6 +29,7 @@ The namespace `axt` and every namespace beginning with `axt.` are reserved for t
 | [Pet](axt/example/v1/Pet.1.avsc)                 | An animal with name, species, breed, sex, birthday and microchip     |
 | [Measurement](axt/example/v1/Measurement.1.avsc) | One value or count at a point in time, with its unit                 |
 | [Document](axt/example/v1/Document.1.avsc)       | A file with a title, a media type and a date                         |
+| [Place](axt/example/v1/Place.1.avsc)             | A home, practice or shop with an address, contacts and a position    |
 
 Each holds, as its last field, `relations`: links to other records and to things outside AXT ([spec/fields.md](../spec/fields.md), section 11).
 

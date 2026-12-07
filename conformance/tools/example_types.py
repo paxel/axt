@@ -239,6 +239,22 @@ DATA: dict[str, dict[str, Any]] = {
         "dated": date(2026, 11, 24),
         "notes": "",
     },
+    "Place": {
+        "name": "Foster home Weber",
+        "address": {
+            "street": "Gartenweg 7",
+            "postal_code": "10117",
+            "locality": "Berlin",
+            "region": "",
+            "country": "DE",
+        },
+        "phones": [{"label": "home", "number": "+49302345678"}],
+        "emails": [{"label": "", "address": "weber@example.org"}],
+        "website": "",
+        "position": {"latitude": 52.5163, "longitude": 13.3777},
+        "geo": "geo:52.5163,13.3777;u=25",
+        "notes": "Takes in up to three cats.",
+    },
 }
 
 
@@ -324,6 +340,7 @@ RELATIONS: dict[str, list[dict[str, Any]]] = {
         )
     ],
     "Measurement": [relation("4b6d8f0a-2c4e-4061-9a3b-5d7f9b1c3e24", MIMI)],
+    "Place": [relation("2b4d6f8a-0c2e-4f41-9a6c-8e0b2d4f6a17", VET, note="The vet the foster home goes to.")],
     "Document": [
         relation(
             "7f9b1d3e-5a7c-4e92-8b0d-2f4a6c8e0b35",
@@ -508,6 +525,16 @@ VALID = [
         variant("Measurement", measured_at=zoned(2026, 7, 1, 8, 0, BERLIN, CEST)),
     ),
     ("a car of the year 1886 and an odometer of 0", "Car", variant("Car", year=1886, odometer=0)),
+    (
+        "a place with neither address nor position, only a name and a website",
+        "Place",
+        variant("Place", address=None, position=None, geo="", phones=[], website="https://tierheim.example/"),
+    ),
+    (
+        "a place at the corners of the ranges: latitude -90 and longitude 180",
+        "Place",
+        variant("Place", position={"latitude": -90.0, "longitude": 180.0}, geo="geo:-90,180"),
+    ),
 ]
 
 # Records of the example types with a value that breaks a rule: (label, type, datum, path, rule). The rule is
@@ -615,6 +642,27 @@ BREACHES = [
         "Measurement",
         variant("Measurement", unit="kg m", measured_at=dict(DATA["Measurement"]["measured_at"], month=13)),
         "unit",
+        "format",
+    ),
+    (
+        "a place with a latitude north of the pole",
+        "Place",
+        variant("Place", position={"latitude": 90.5, "longitude": 13.3777}),
+        "position.latitude",
+        "max",
+    ),
+    (
+        "a place with a longitude west of -180",
+        "Place",
+        variant("Place", position={"latitude": 52.5163, "longitude": -180.5}),
+        "position.longitude",
+        "min",
+    ),
+    (
+        "a place whose geo URI has no scheme",
+        "Place",
+        variant("Place", geo="52.5163,13.3777"),
+        "geo",
         "format",
     ),
     (

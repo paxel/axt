@@ -5,6 +5,10 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning: [S
 
 ## [0.4.0]
 
+### Added
+
+- The example type Place: a home, a practice or a shop with an address, phones, emails, a website and a position. ([axt-1062](https://github.com/paxel/axt/issues/79))
+
 ### Changed
 
 - The specification is version 0.4.0, numbered like its release again; the vectors, the limits and the relay interface name it. ([axt-1062](https://github.com/paxel/axt/issues/79))
