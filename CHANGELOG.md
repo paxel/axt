@@ -7,6 +7,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning: [S
 
 ### Changed
 
+- An app hands a same-phone text only to the app its user picks among the apps registered for `axt`, never to itself. ([axt-1066](https://github.com/paxel/axt/issues/85))
 - The specification is version 0.5.1; the vectors, the limits and the relay interface name it. ([axt-1066](https://github.com/paxel/axt/issues/85))
 
 ---
