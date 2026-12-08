@@ -211,7 +211,8 @@ def qr_parts(q: dict[str, Any]) -> list[tuple[bytes, str]]:
         out: list[tuple[bytes, str]] = [
             (
                 zigzag(len(local["addresses"])),
-                f"local.addresses: array block of {len(local['addresses'])} item",
+                f"local.addresses: array block of {len(local['addresses'])} item"
+                + ("s" if len(local["addresses"]) != 1 else ""),
             )
         ]
         for i, a in enumerate(local["addresses"]):
@@ -494,6 +495,86 @@ expect(
     parse_qr(qr_text(encode_qr(qr_with(join=True, encryption_key=None, relay=None)))),
     qr_with(join=True, encryption_key=None, relay=None),
 )
+
+# A same-phone text (section 3.4): any loopback address in local makes it one, however it arrived.
+IPV4_LOOPBACK = ipaddress.ip_network("127.0.0.0/8")
+
+
+def is_loopback(address: bytes) -> bool:
+    """127.0.0.0/8, ::1, and 127.0.0.0/8 mapped into IPv6; every other address, or a length other than 4 or 16, is not."""  # noqa: E501 (wrapping would change the docstring)
+    if len(address) not in (4, 16):
+        return False
+    ip = ipaddress.ip_address(address)
+    if isinstance(ip, ipaddress.IPv6Address):
+        if ip.ipv4_mapped is not None:
+            return ip.ipv4_mapped in IPV4_LOOPBACK
+        return ip == ipaddress.IPv6Address("::1")
+    return ip in IPV4_LOOPBACK
+
+
+def same_phone(q: dict[str, Any]) -> bool:
+    return q["local"] is not None and any(is_loopback(a) for a in q["local"]["addresses"])
+
+
+def connect_to(q: dict[str, Any]) -> list[bytes]:
+    """The addresses an app tries: the loopback ones of a same-phone text; none of a same-phone join code."""
+    if q["local"] is None or (q["join"] and same_phone(q)):
+        return []
+    if same_phone(q):
+        return [a for a in q["local"]["addresses"] if is_loopback(a)]
+    return list(q["local"]["addresses"])
+
+
+LOOPBACK_V4 = ipaddress.ip_address("127.0.0.1").packed
+LOOPBACK_V6 = ipaddress.ip_address("::1").packed
+MAPPED_LOOPBACK = ipaddress.ip_address("::ffff:127.0.0.1").packed
+SAME_PHONE_PORT = 51734
+# Old Brain Fix hands this text to cat-a-log on the same phone (section 7.6).
+SAME_PHONE_QR: dict[str, Any] = {
+    "signing_key": OBF,
+    "encryption_key": None,
+    "local": {"addresses": [LOOPBACK_V4, LOOPBACK_V6], "port": SAME_PHONE_PORT},
+    "relay": None,
+    "join": False,
+}
+same_phone_payload = encode_qr(SAME_PHONE_QR)
+same_phone_text = qr_text(same_phone_payload)
+expect("the same-phone text decodes to its payload", parse_qr(same_phone_text), SAME_PHONE_QR)
+SAME_PHONE_CASES: list[tuple[str, dict[str, Any], bool, list[bytes]]] = [
+    ("the same-phone text of transports.md, section 7.6", SAME_PHONE_QR, True, [LOOPBACK_V4, LOOPBACK_V6]),
+    (
+        "a same-phone text with 127.0.0.1 alone",
+        dict(SAME_PHONE_QR, local={"addresses": [LOOPBACK_V4], "port": SAME_PHONE_PORT}),
+        True,
+        [LOOPBACK_V4],
+    ),
+    (
+        "a same-phone text with ::1 alone",
+        dict(SAME_PHONE_QR, local={"addresses": [LOOPBACK_V6], "port": SAME_PHONE_PORT}),
+        True,
+        [LOOPBACK_V6],
+    ),
+    (
+        "a same-phone text with 127.0.0.1 mapped into IPv6",
+        dict(SAME_PHONE_QR, local={"addresses": [MAPPED_LOOPBACK], "port": SAME_PHONE_PORT}),
+        True,
+        [MAPPED_LOOPBACK],
+    ),
+    (
+        "a text with an address of the local network and 127.0.0.1",
+        qr_with(local={"addresses": [ADDRESS.packed, LOOPBACK_V4], "port": PORT}),
+        True,
+        [LOOPBACK_V4],
+    ),
+    ("a join code with 127.0.0.1", dict(SAME_PHONE_QR, join=True), True, []),
+    ("the QR code of transports.md, section 7.2", QR, False, [ADDRESS.packed]),
+]
+for label, q, expected_same, expected_addresses in SAME_PHONE_CASES:
+    assert parse_qr(qr_text(encode_qr(q))) == q, label
+    assert same_phone(q) is expected_same and connect_to(q) == expected_addresses, label
+    checks.append(f"same phone: {label}")
+assert not same_phone(LARGEST) and not same_phone(KEY_ALONE) and not same_phone(JOIN_QR)
+assert not is_loopback(ipaddress.ip_address("::").packed) and not is_loopback(bytes(5))
 
 # --- the TLS certificate (section 4.3) ----------------------------------------
 
@@ -1178,6 +1259,17 @@ print(
     f"longest valid payload: {MAX_QR_PAYLOAD} bytes, text {MAX_QR_TEXT} characters, "
     f"QR version {qr_version(MAX_QR_TEXT)}"
 )
+print()
+sp_parts = qr_parts(SAME_PHONE_QR)
+assert b"".join(p[0] for p in sp_parts) == same_phone_payload
+print(
+    f"== Same-phone payload: {len(same_phone_payload)} bytes, "
+    f"SHA-256 {hashlib.sha256(same_phone_payload).hexdigest()} =="
+)
+print(dump(sp_parts))
+print()
+print(f"Same-phone text: {len(same_phone_text)} characters")
+print(same_phone_text)
 print()
 print(f"== Old Brain Fix's TLS certificate: {len(CERT_DER)} bytes, SHA-256 {CERT_HASH.hex()} ==")
 print(tls_cert.public_bytes(serialization.Encoding.PEM).decode().rstrip())

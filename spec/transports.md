@@ -1,8 +1,8 @@
 # Transports
 
-Status: released in 0.1.0, changed in 0.2.0. A change to this document is a new version of AXT, with its entry in [CHANGELOG.md](../CHANGELOG.md).
+Status: released in 0.1.0, changed in 0.5.0. A change to this document is a new version of AXT, with its entry in [CHANGELOG.md](../CHANGELOG.md).
 
-This document defines the three ways in which two apps reach each other: a file sent through any messenger, a connection on the local network, and a relay. For the file, it defines which messages a file holds and in which order, and what a reader rejects. For the local network, it defines the QR code that carries an app's key and address, discovery, the TLS connection, the frames on it, the HELLO that authenticates both apps' keys, liveness and the end of a connection, and the connection in which a new device joins the devices of its owner. For the relay, it defines mailboxes and the relay's HTTP interface, the holding time, limits, and what a relay may log.
+This document defines the three ways in which two apps reach each other: a file sent through any messenger, a connection on the local network, and a relay. For the file, it defines which messages a file holds and in which order, and what a reader rejects. For the local network, it defines the QR code that carries an app's key and address, discovery, the TLS connection, the frames on it, the HELLO that authenticates both apps' keys, liveness and the end of a connection, the connection in which a new device joins the devices of its owner, and the connection between two apps on the same phone. For the relay, it defines mailboxes and the relay's HTTP interface, the holding time, limits, and what a relay may log.
 
 The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "SHOULD NOT", "RECOMMENDED", "NOT RECOMMENDED", "MAY", and "OPTIONAL" in this document are to be interpreted as described in BCP 14 ([RFC 2119](https://www.rfc-editor.org/rfc/rfc2119), [RFC 8174](https://www.rfc-editor.org/rfc/rfc8174)) when, and only when, they appear in all capitals, as shown here.
 
@@ -15,6 +15,7 @@ The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "S
 - **Relay**: an HTTP service that holds sealed messages ([keys.md](keys.md), section 4) in mailboxes until their owners fetch them. It is a channel in the sense of [protocol.md](protocol.md), section 1.
 - **Mailbox**: the place at a relay where the messages for one installation, its **owner**, wait (section 5.1).
 - **Holding time**: how long a relay holds a message, `transports.holding` (section 5.5).
+- **Same-phone text**: the text of section 3.2 with a loopback address in `local`, which one app hands to another app on the same phone instead of showing it as a code (section 3.4).
 
 AXT does not require an app to support every transport. An app that exchanges on the local network shows or scans the QR code of section 3; an app that takes messages through a relay names its relay in its manifest ([manifest.md](manifest.md), section 3.10).
 
@@ -100,7 +101,7 @@ A payload is valid when:
 - `local` is present if `join` is `true`: a device joins on the local network (section 4.7);
 - the payload has at most `transports.qr_payload` bytes ([types/axt/limits.json](../types/axt/limits.json)), the length of a payload with every field present and at its largest and its array in one block; the length limit of the text (section 3.2) ensures it. Avro lets an array be written in several blocks, so a payload of valid fields could otherwise be longer.
 
-A code with the signing key alone, without `local` and `relay`, is valid: it serves to compare a key in person.
+A code with the signing key alone, without `local` and `relay`, is valid: it serves to compare a key in person. An address of `local` may be a loopback address; such a text is a same-phone text (section 3.4), and the payload is valid all the same.
 
 - **Versions.** A scanner that finds another first byte than `01` MUST NOT decode the rest, and SHOULD tell its user that the code is from a later version of AXT. A later payload schema comes with a new payload version.
 - **Not signed.** The payload carries no signature. Whoever shows a code could sign it with its own key, so a signature would prove nothing about the key. What makes a scanned key trustworthy is that the user scans the code in person from the other device ([keys.md](keys.md), section 3.2).
@@ -120,7 +121,7 @@ The text is a URI with the scheme `axt`, so that a phone's camera can hand it to
 
 ### 3.3 Scanning
 
-An app that scans a valid code whose `join` is `false`:
+An app that scans a valid code whose `join` is `false`, and that is not a same-phone text (section 3.4):
 
 - takes `signing_key` as the other app's key, confirmed by its user in person; it MAY remember the key without asking again ([keys.md](keys.md), section 3.2);
 - takes `encryption_key` and `relay`, if present, as the other app's until a valid `MANIFEST` of that app brings its own, by the rule that the latest source wins ([keys.md](keys.md), section 4.2);
@@ -131,11 +132,22 @@ The app that showed the code learns the scanner's key from the scanner's `HELLO`
 
 A code whose `join` is `true` is a join code: it is not for another app, but for a new device of the same owner (section 4.7). An app acts on a join code only when its user has asked it to join the devices of the app that shows the code. An app that scans one otherwise MUST NOT connect and MUST NOT take the key as another app's, and SHOULD tell its user that the code adds a device.
 
+### 3.4 Two apps on the same phone
+
+A phone cannot scan its own screen. An app hands its text to another app on the same phone instead, as a link with the scheme `axt` that the system passes to the app registered for it (section 3.2).
+
+- **What makes it one.** A valid text is a **same-phone text** when any address of its `local` is a loopback address: in `127.0.0.0/8`, `::1`, or an address of `127.0.0.0/8` mapped into IPv6 (`::ffff:127.0.0.1`). The content decides, not the way the text arrived: a phone's camera hands a scanned code to the app in the same way as another app hands it a link, and the app cannot tell the two apart.
+- **Handing it over.** An app that hands over a same-phone text listens on the loopback addresses it names, and on no other address, while its user asks to exchange with the other app; it is the server (section 4.8). It puts only loopback addresses into the text.
+- **Taking it.** An app that gets a valid same-phone text whose `join` is `false` connects as the client to the loopback addresses of `local` only, in their order, and to no other address of the text. It MUST close the connection unless the server's `HELLO` carries `signing_key` (section 4.5). It takes `encryption_key` and `relay`, if present, as section 3.3 says.
+- **Not in person.** Any app on the phone can hand over a link, often without its user's tap, and a printed code can carry a loopback address. The key of a same-phone text is therefore not confirmed in person: the app meets it by trust on first use, as a first contact by any other way ([keys.md](keys.md), section 3.2), and asks its user before it remembers it. A key the app already knows needs no question, and the app connects without one. The app that handed over the text meets the other app's key from its `HELLO`, as after a code it showed.
+- **Each time anew.** Discovery (section 4.2) is not used on the same phone, and no port is fixed. Every exchange between two apps on one phone begins with a new same-phone text from the app the user works in, with the port it listens on then.
+- **No joining.** A device joins a device set by a code scanned in person only (section 4.7). An app that gets a same-phone text whose `join` is `true` MUST NOT connect, and SHOULD tell its user that a device joins by scanning a code.
+
 ## 4. Local network
 
 ### 4.1 Listening and connecting
 
-An app that shows a code with `local`, or advertises itself (section 4.2), listens on a TCP port of its choice on its addresses in the local network; it is the server. The app that connects to it is the client.
+An app that shows a code with `local`, or advertises itself (section 4.2), listens on a TCP port of its choice on its addresses in the local network; it is the server. An app that hands over a same-phone text listens on loopback addresses instead (section 3.4). The app that connects to it is the client.
 
 - An app SHOULD listen only while its user has asked to exchange on the local network, such as while it shows its code, and SHOULD NOT listen on an address that is reachable from outside the local network.
 - A client that scans a code tries its addresses in their order and uses the first connection that opens (section 4.6).
@@ -230,6 +242,12 @@ A device adds a new device of its owner to its device set in a live connection t
 - **Two confirmations.** The scan confirms the member's key to the new installation, and the member's user confirms the new installation's key by the question. Whoever photographs a join code and reaches the local network can send a `DEVICE_JOIN`; the question, with the short fingerprint, keeps a stranger out. A member SHOULD show a join code only while its user asks for it.
 - **Before the answer.** Neither device sends its chain or its `MANIFEST` before the member has answered the `DEVICE_JOIN`, and the time `protocol.manifest_wait` of [protocol.md](protocol.md), section 12, does not run while the member's user decides.
 - **Afterwards.** After an answer with the chain, the connection goes on as a live connection between two devices of one set, with the first messages of [protocol.md](protocol.md), section 3.1. A sent `DEVICE_JOIN` binds the new installation whatever the answer, also when the connection breaks off ([keys.md](keys.md), section 5.2). What the devices of a set exchange then is in [sync.md](sync.md), sections 7 and 12.3.
+
+### 4.8 On the same phone
+
+Two apps on the same phone connect over the loopback addresses of a same-phone text (section 3.4). The connection is the one of sections 4.3 to 4.6, unchanged: TLS 1.3 with ALPN `axt/1`, the frames, the `HELLO`, liveness and closing. The `HELLO` binds the connection to the server's key in the same way, so that another app on the phone that listens on the port cannot pose as the server.
+
+_This paragraph is not normative._ While the other app is in front, the app that listens runs in the background. Phones stop the work of background apps to save power: on Android, the listening app keeps running as a foreground service for as long as it listens; a system that suspends background apps within seconds, such as iOS, does not hold the connection, and two apps on such a phone exchange by a file through the system's share sheet (section 2) instead.
 
 ## 5. Relay
 
@@ -353,7 +371,7 @@ The fingerprint and the examples of section 7 were produced with [conformance/to
 
 - checks the rules of [types.md](types.md), section 5, named above, with the checks of [conformance/tools/example_types.py](../conformance/tools/example_types.py), and that no name of the schema is defined in another schema of the specification;
 - computes the Parsing Canonical Form and the CRC-64-AVRO fingerprint, compares them with those of the Python libraries fastavro 1.13.1 and `avro` 1.12.2, and uses every default of the schema once in schema resolution, with both libraries;
-- builds the payload field by field, compares it with fastavro's encoding, decodes it with fastavro and with `avro`, and checks the validity rules of section 3.1 and the text of section 3.2 on the example and on 21 payloads and texts that each break one rule; it computes the QR version from the numbers of data codewords at level M, transcribed from ISO/IEC 18004;
+- builds the payload field by field, compares it with fastavro's encoding, decodes it with fastavro and with `avro`, and checks the validity rules of section 3.1 and the text of section 3.2 on the example and on 21 payloads and texts that each break one rule; builds the same-phone text of section 7.6 and checks on 7 texts which are same-phone texts and to which addresses an app connects (section 3.4); it computes the QR version from the numbers of data codewords at level M, transcribed from ISO/IEC 18004;
 - builds the server's certificate with the Python package cryptography 50.0.2, with deterministic ECDSA ([RFC 6979](https://www.rfc-editor.org/rfc/rfc6979)) so that its bytes can be reproduced; signs both `HELLO` frames with the Ed25519 implementation of [conformance/tools/keys_examples.py](../conformance/tools/keys_examples.py), with PyNaCl 1.6.2 and with cryptography 50.0.2, which give the same signatures; and frames the `DATA` of [protocol.md](protocol.md), section 17.5;
 - runs a model of the frames of section 4 over the example, over 15 cases that must close the connection, and over a chain at the start and a `MESSAGE` above 16 MiB, which must not;
 - opens a TLS 1.3 connection over a local socket pair with Python's `ssl` module and OpenSSL 3.5, with the certificate, ALPN `axt/1`, both `HELLO` frames, the `MESSAGE` and a `PING`, and closes it with `close_notify`; and checks that a client limited to TLS 1.2 cannot connect;
@@ -583,10 +601,43 @@ HTTP/1.1 204 No Content
 
 Old Brain Fix opens the fetched message with its X25519 key and gets the `DATA` of [keys.md](keys.md), section 7.2, whose signature verifies with cat-a-log's key.
 
+### 7.6 A same-phone text
+
+On one phone, Old Brain Fix hands cat-a-log a same-phone text (section 3.4). It listens on `127.0.0.1` and `::1`, port 51734, and names no relay. The payload: 64 bytes, SHA-256 `5fd89a045b60a6d692f55dd856f12c2277b9f2722a8992103fea99c8011ba786`.
+
+```text
+0000  01                       payload version 1
+0001  da 9e 54 c9 aa 2d b4 32  signing_key: fixed(32), Old Brain Fix's test key
+      44 df 99 88 9d 91 38 c1
+      ca 71 75 d4 ca 09 08 16
+      8f 63 53 0e 4a 7d ed b7
+0021  00                       encryption_key: union index 0, null
+0022  02                       local: union index 1, QrPayloadLocal
+0023  04                       local.addresses: array block of 2 items
+0024  08                       local.addresses[0]: bytes length 4
+0025  7f 00 00 01              local.addresses[0]: 127.0.0.1
+0029  20                       local.addresses[1]: bytes length 16
+002a  00 00 00 00 00 00 00 00  local.addresses[1]: ::1
+      00 00 00 00 00 00 00 01
+003a  00                       local.addresses: end of the array
+003b  ac a8 06                 local.port: int 51734
+003e  00                       relay: union index 0, null
+003f  00                       join: boolean false
+0040  end
+```
+
+Its text, 107 characters:
+
+```text
+AXT:AHNJ4VGJVIW3IMSE36MYRHMRHDA4U4LV2TFASCAWR5RVGDSKPXW3OAACAQEH6AAAAEQAAAAAAAAAAAAAAAAAAAAAAAAACAFMVADAAAA
+```
+
+cat-a-log does not know Old Brain Fix's key yet. It connects to `127.0.0.1`, port 51734, checks that the server's `HELLO` carries the key of the text, and asks its user whether to remember the key, showing its short fingerprint ([keys.md](keys.md), section 3.2). A text that also named `192.168.1.20` would still be a same-phone text, and cat-a-log would not connect to that address.
+
 ## 8. What other documents define
 
 - [envelope.md](envelope.md): the live message that a `MESSAGE` frame carries (section 3 there), and the file (section 4 there).
-- [keys.md](keys.md): the signatures the `HELLO` and the file use, the confirmation of a scanned key (section 3.2 there), and the sealed messages the relay holds (section 4 there).
+- [keys.md](keys.md): the signatures the `HELLO` and the file use, the confirmation of a scanned key and trust on first use for the key of a same-phone text (section 3.2 there), and the sealed messages the relay holds (section 4 there).
 - [protocol.md](protocol.md): what happens in a live connection after the `HELLO`, and through the relay (sections 3, 14 and 15 there).
 - [sync.md](sync.md): the messages `CHANGE`, `RESYNC` and `FORWARD` between the devices of one set, which travel on the local network and through the relay and never in a file (sections 13 and 24 there), and what a device of a set does with a file of another app that it read (section 24.2 there).
 - [relay.md](relay.md): the reference relay of the repository, its storage, its limits and how it is run. Apps depend only on section 5 of this document; [relay.md](relay.md) adds nothing that an app needs.

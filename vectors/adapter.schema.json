@@ -2522,8 +2522,15 @@
       "accept": {
        "type": "object",
        "required": [
-        "payload"
-       ]
+        "payload",
+        "same_phone"
+       ],
+       "properties": {
+        "same_phone": {
+         "description": "Whether the text is a same-phone text: any address in local is a loopback address (spec/transports.md, section 3.4).",
+         "type": "boolean"
+        }
+       }
       }
      }
     },
