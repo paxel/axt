@@ -1,6 +1,6 @@
 {
  "format": 1,
- "specification": "0.5.0",
+ "specification": "0.5.1",
  "category": "encoding",
  "description": "Fingerprints and canonical forms, and the envelope of every message in a live connection (spec/envelope.md).",
  "vectors": [

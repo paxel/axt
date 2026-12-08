@@ -1,6 +1,6 @@
 # Conformance
 
-Status: released in 0.1.0, changed in 0.5.0. A change to this document is a new version of AXT, with its entry in [CHANGELOG.md](../CHANGELOG.md).
+Status: released in 0.1.0, changed in 0.5.1. A change to this document is a new version of AXT, with its entry in [CHANGELOG.md](../CHANGELOG.md).
 
 This document defines what it means for a library to conform to AXT. It defines the test vectors (bytes with their expected meaning, and sequences of messages with their expected results), the file format they are kept in, how a result is expressed, and the conformance suite: a runner that drives a library through a small adapter, and a reference adapter that shows the vectors to be consistent.
 
@@ -47,7 +47,7 @@ A library MUST pass every vector of every category it implements. It implements 
 - A library that offers its apps more than one device for an owner, with the stamps, the merge and the messages between the devices of a set of [sync.md](sync.md), MUST implement `sync`. An installation that is a set of its own is allowed to count its versions ([sync.md](sync.md), section 2.4), so a library need not offer them.
 - `relay-server` is for relays, such as the reference relay of [relay.md](relay.md). A relay MUST pass it; a library need not implement it.
 
-A category is passed only as a whole: within a category a library implements, a vector that its adapter answers as unsupported fails, and with it the category. A library states the categories it implements; that it conforms to AXT 0.1.0 means that it passes at least the eight categories that 0.1.0 asks of every library, that it conforms to AXT 0.2.0, that it passes at least the nine of this section with the vectors of 0.2.0, that it conforms to AXT 0.4.0, the same nine with the vectors of 0.4.0, and that it conforms to AXT 0.5.0, the same nine with the vectors of 0.5.0.
+A category is passed only as a whole: within a category a library implements, a vector that its adapter answers as unsupported fails, and with it the category. A library states the categories it implements; that it conforms to AXT 0.1.0 means that it passes at least the eight categories that 0.1.0 asks of every library, that it conforms to AXT 0.2.0, that it passes at least the nine of this section with the vectors of 0.2.0, that it conforms to AXT 0.4.0, the same nine with the vectors of 0.4.0, that it conforms to AXT 0.5.0, the same nine with the vectors of 0.5.0, and that it conforms to AXT 0.5.1, the same nine with the vectors of 0.5.1.
 
 ### 2.3 Precedence
 
@@ -506,6 +506,10 @@ The vectors of 0.5.0 are those of 0.4.0 with `specification` set to `0.5.0`. Two
 | `qr`     | 38      | 13 texts that decode, each with `same_phone`: the 7 of 0.4.0, which are not same-phone texts, and 6 same-phone texts: the text of [transports.md](transports.md), section 7.6, `127.0.0.1` alone, `::1` alone, `127.0.0.1` mapped into IPv6, an address of the local network beside `127.0.0.1`, and a join code with `127.0.0.1`; the 21 that do not decode; 4 encodings |
 
 **Compatibility.** The payload and its text are unchanged: an app of 0.4.0 decodes a same-phone text as a valid code, and would take its key as scanned in person and connect to every address. An adapter of 0.4.0 answers `parse_qr` without `same_phone`, which the schema of the adapter's answers now requires, and so fails the category `qr`; a library that implements `qr` adds the member and the rules of [transports.md](transports.md), section 3.4, to conform to AXT 0.5.0. No other category changes.
+
+### 7.8 The vectors of 0.5.1
+
+The vectors of 0.5.1 are those of 0.5.0 with `specification` set to `0.5.1`. Version 0.5.1 says how an app chooses the app that gets a same-phone text ([transports.md](transports.md), section 3.4), which no vector tests; a library that conforms to AXT 0.5.0 conforms to AXT 0.5.1 once it passes the same vectors with the new `specification`.
 
 ## 8. What the vectors do not test
 

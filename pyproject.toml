@@ -1,6 +1,6 @@
 [project]
 name = "axt"
-version = "0.5.0"
+version = "0.5.1"
 description = "The conformance suite, the example scripts and the reference relay of AXT"
 requires-python = ">=3.11"
 license = "Apache-2.0 OR MIT"

@@ -1,6 +1,6 @@
 # Transports
 
-Status: released in 0.1.0, changed in 0.5.0. A change to this document is a new version of AXT, with its entry in [CHANGELOG.md](../CHANGELOG.md).
+Status: released in 0.1.0, changed in 0.5.1. A change to this document is a new version of AXT, with its entry in [CHANGELOG.md](../CHANGELOG.md).
 
 This document defines the three ways in which two apps reach each other: a file sent through any messenger, a connection on the local network, and a relay. For the file, it defines which messages a file holds and in which order, and what a reader rejects. For the local network, it defines the QR code that carries an app's key and address, discovery, the TLS connection, the frames on it, the HELLO that authenticates both apps' keys, liveness and the end of a connection, the connection in which a new device joins the devices of its owner, and the connection between two apps on the same phone. For the relay, it defines mailboxes and the relay's HTTP interface, the holding time, limits, and what a relay may log.
 
@@ -134,9 +134,10 @@ A code whose `join` is `true` is a join code: it is not for another app, but for
 
 ### 3.4 Two apps on the same phone
 
-A phone cannot scan its own screen. An app hands its text to another app on the same phone instead, as a link with the scheme `axt` that the system passes to the app registered for it (section 3.2).
+A phone cannot scan its own screen. An app hands its text to another app on the same phone instead, as a link with the scheme `axt` (section 3.2). Several apps on one phone can be registered for the scheme.
 
 - **What makes it one.** A valid text is a **same-phone text** when any address of its `local` is a loopback address: in `127.0.0.0/8`, `::1`, or an address of `127.0.0.0/8` mapped into IPv6 (`::ffff:127.0.0.1`). The content decides, not the way the text arrived: a phone's camera hands a scanned code to the app in the same way as another app hands it a link, and the app cannot tell the two apart.
+- **Choosing the app.** An app hands a same-phone text to the app its user picks: through the system's chooser, or through its own list of the apps registered for the scheme `axt`, and then to that app alone. It MUST NOT hand the text to itself, and SHOULD NOT hand it to an app its user did not pick, since every app that gets the text can connect while the app listens.
 - **Handing it over.** An app that hands over a same-phone text listens on the loopback addresses it names, and on no other address, while its user asks to exchange with the other app; it is the server (section 4.8). It puts only loopback addresses into the text.
 - **Taking it.** An app that gets a valid same-phone text whose `join` is `false` connects as the client to the loopback addresses of `local` only, in their order, and to no other address of the text. It MUST close the connection unless the server's `HELLO` carries `signing_key` (section 4.5). It takes `encryption_key` and `relay`, if present, as section 3.3 says.
 - **Not in person.** Any app on the phone can hand over a link, often without its user's tap, and a printed code can carry a loopback address. The key of a same-phone text is therefore not confirmed in person: the app meets it by trust on first use, as a first contact by any other way ([keys.md](keys.md), section 3.2), and asks its user before it remembers it. A key the app already knows needs no question, and the app connects without one. The app that handed over the text meets the other app's key from its `HELLO`, as after a code it showed.
