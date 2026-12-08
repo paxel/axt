@@ -39,7 +39,7 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
 VECTORS = REPO / "vectors"
 FILE_FORMAT = 1  # the version of the vector file format of spec/conformance.md, section 3
-SPEC_VERSION = "0.4.0"
+SPEC_VERSION = "0.5.0"
 INLINE_LIMIT = 65536  # bytes up to which a value is written as hex; above it, as raw DEFLATE
 
 
@@ -3092,13 +3092,25 @@ def qr_category() -> Category:
         ("a join code: the code of transports.md, section 7.2, with join true", join_text, tx.JOIN_QR),
         ("a join code with local alone", tx.qr_text(tx.encode_qr(join_local)), join_local),
     ]:
-        assert tx.parse_qr(t) == q, label
+        assert tx.parse_qr(t) == q and not tx.same_phone(q), label
         c.add(
             "parse_qr",
             label,
             ["transports.md 3.1", "transports.md 3.2"] + (["transports.md 4.7"] if q["join"] else []),
             {"text": t},
-            accept({"payload": qr_meaning(q)}),
+            accept({"payload": qr_meaning(q), "same_phone": False}),
+        )
+    same_phone_cases = [(label, q) for label, q, same, _ in tx.SAME_PHONE_CASES if same]
+    assert len(same_phone_cases) == 6, "spec/conformance.md, section 7.7, names 6 same-phone texts"
+    for label, q in same_phone_cases:
+        t = tx.qr_text(tx.encode_qr(q))
+        assert tx.parse_qr(t) == q and tx.same_phone(q), label
+        c.add(
+            "parse_qr",
+            label,
+            ["transports.md 3.1", "transports.md 3.4"] + (["transports.md 4.7"] if q["join"] else []),
+            {"text": t},
+            accept({"payload": qr_meaning(q), "same_phone": True}),
         )
     assert len(tx.QR_NEGATIVE) == 21, "spec/transports.md, section 6, names 21 invalid payloads and texts"
     for label, t, reason in tx.QR_NEGATIVE:
@@ -7634,7 +7646,8 @@ COUNTS = {
     ),
     "protocol": ({"choose_format": 3, "contact_key": 5, "resend_after_removal": 2, "session": 47}, {}),
     "file": ({"read_file": 68}, {"read_file": 46}),
-    "qr": ({"parse_qr": 28, "qr_text": 4}, {"parse_qr": 21}),
+    # 0.1.0 and the same-phone texts of 0.5.0 (spec/conformance.md, section 7.7).
+    "qr": ({"parse_qr": 34, "qr_text": 4}, {"parse_qr": 21}),
     "local": ({"hello_frame": 2, "connection": 20}, {}),
     "relay": ({"mailbox_id": 2, "request": 7, "reaction": 28, "listing": 3}, {}),
     "relay-server": ({"relay": 2}, {}),

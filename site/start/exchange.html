@@ -1,4 +1,4 @@
-<!-- page: title="How an exchange goes" track="start" order=2 summary="The steps of one exchange in a live connection, from the accepted key through manifest, offer and answer to the record and its acknowledgement, and how a relay and a file differ." -->
+<!-- page: title="How an exchange goes" track="start" order=2 summary="The steps of one exchange in a live connection, from the accepted key through manifest, offer and answer to the record and its acknowledgement, and how a relay, a file and two apps on the same phone differ." -->
 <p class="lede">
   cat-a-log sends Mimi's vet appointment to Old Brain Fix over the local network. This page
   follows the messages of that exchange, the example of
@@ -131,6 +131,17 @@
   the same rules and reports nothing
   (<a href="../spec/protocol.html#section-15-2">Protocol, section 15.2</a>;
   <a href="../spec/transports.html#section-2">Transports, section 2</a>).
+</p>
+
+<h2>On the same phone</h2>
+<p>
+  A phone cannot scan its own screen, so one app hands the other its QR text as a link instead.
+  The text names loopback addresses only, such as <code>127.0.0.1</code>, and the other app
+  connects there; the connection is the same as on the local network. A link proves nothing about
+  who sent it, so the app asks its user before it remembers a new key, as for a file. Each
+  exchange starts with a new link. On a phone that suspends background apps, such as an iPhone,
+  the two apps exchange by a file through the share sheet instead
+  (<a href="../spec/transports.html#section-3-4">Transports, section 3.4</a>).
 </p>
 
 <p>

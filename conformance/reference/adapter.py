@@ -981,7 +981,7 @@ def op_parse_qr(i: Any) -> dict[str, Any]:
     q = tx.parse_qr(i["text"])
     if isinstance(q, str):
         return no("QR_VERSION_UNSUPPORTED" if "version" in q else "QR_INVALID", q)
-    return ok({"payload": json_of(QR, q)})
+    return ok({"payload": json_of(QR, q), "same_phone": tx.same_phone(q)})
 
 
 def op_connection(i: Any) -> dict[str, Any]:

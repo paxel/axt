@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "AXT relay interface",
-    "version": "0.4.0",
+    "version": "0.5.0",
     "summary": "The HTTP interface every relay of AXT offers.",
     "description": "The requests, responses, status codes and headers of a relay, as spec/transports.md, section 5, defines them; that section says what a relay and an app do with them. The paths are appended to the relay's base URL (section 5.2). Limits are named by their keys in types/axt/limits.json. A relay MUST NOT require cookies or any header that this document does not name, and an app MUST NOT send cookies. Only the list and the fetch have a body in their response; an app ignores the body of every other response.",
     "license": {
