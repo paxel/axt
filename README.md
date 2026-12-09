@@ -63,7 +63,7 @@ Each library lives in a repository of its own, is versioned on its own and is pu
 
 | Language | Repository                                          | Package                     | Conforms to |
 | -------- | --------------------------------------------------- | --------------------------- | ----------- |
-| Dart     | [paxel/axt-dart](https://github.com/paxel/axt-dart) | `axt_protocol` on pub.dev   | AXT 0.4.0   |
+| Dart     | [paxel/axt-dart](https://github.com/paxel/axt-dart) | `axt_protocol` on pub.dev   | AXT 0.5.1   |
 | Rust     | [paxel/axt-rust](https://github.com/paxel/axt-rust) | `axt-protocol` on crates.io | AXT 0.4.0   |
 
 ## Specification
