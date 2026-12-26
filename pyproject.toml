@@ -7,10 +7,10 @@ license = "Apache-2.0 OR MIT"
 # What the scripts in conformance/ need, in the versions the specification's examples were
 # checked with. The reference relay (relay/axt_relay.py) uses the standard library only.
 dependencies = [
-  "fastavro==1.13.1",
+  "fastavro==1.14.0",
   "avro==1.12.2",
   "pynacl==1.6.2",
-  "cryptography==50.0.2",
+  "cryptography==51.0.0",
   "tzdata==2026.6",
 ]
 
