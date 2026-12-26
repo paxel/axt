@@ -22,21 +22,22 @@ permissions:
 
 jobs:
   vulns:
-    uses: paxel/gates/.github/workflows/vulns.yml@dbf6f6086174ef97fe465d3ffee31bf3985f5b81 # v1.4.1
+    uses: paxel/gates/.github/workflows/vulns.yml@88697f427610f1c7c74d8842666aec8960d4f3fe # v1.8.0
 
   python:
-    uses: paxel/gates/.github/workflows/python.yml@dbf6f6086174ef97fe465d3ffee31bf3985f5b81 # v1.4.1
+    uses: paxel/gates/.github/workflows/python.yml@88697f427610f1c7c74d8842666aec8960d4f3fe # v1.8.0
 
   # The JavaScript is the documentation site's, plain JavaScript type-checked by tsc (checkJs).
   # The part is named site: the gate's tests are the site tests, which measure the site build
   # in scripts/.
   ts:
-    uses: paxel/gates/.github/workflows/ts.yml@dbf6f6086174ef97fe465d3ffee31bf3985f5b81 # v1.4.1
+    uses: paxel/gates/.github/workflows/ts.yml@88697f427610f1c7c74d8842666aec8960d4f3fe # v1.8.0
     with:
       packages: site .
 
   sonar:
     needs: [python, ts]
-    uses: paxel/gates/.github/workflows/sonar.yml@dbf6f6086174ef97fe465d3ffee31bf3985f5b81 # v1.4.1
-    secrets:
-      sonar-token: ${{ secrets.SQ_TOKEN }}
+    uses: paxel/gates/.github/workflows/sonar.yml@88697f427610f1c7c74d8842666aec8960d4f3fe # v1.8.0
+    permissions:
+      contents: read
+      id-token: write
